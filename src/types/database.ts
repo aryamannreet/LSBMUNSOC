@@ -205,7 +205,7 @@ export interface GalleryGridProps {
 }
 
 export interface CustomHtmlCssBlockProps {
-  /** Must be sanitized with isomorphic-dompurify before render. */
+  /** Must be sanitized with DOMPurify before render. */
   html: string;
   css?: string;
 }

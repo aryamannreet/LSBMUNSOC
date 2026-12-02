@@ -1,6 +1,10 @@
-import DOMPurify from "isomorphic-dompurify";
+import createDOMPurify from "dompurify";
+import { JSDOM } from "jsdom";
 import type { CustomHtmlCssBlock } from "@/types/database";
 import { BlockSection } from "./shared";
+
+// DOMPurify needs a DOM; this block renders on the server, so give it a jsdom window (created once).
+const DOMPurify = createDOMPurify(new JSDOM("").window);
 
 /**
  * Editor-supplied HTML is sanitized with DOMPurify. Scripts, event handlers,
