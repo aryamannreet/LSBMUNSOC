@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHeader } from "@/components/admin/PageHeader";
 import type { Metadata } from "next";
 import { Notice } from "@/components/admin/Notice";
 import {
@@ -61,10 +62,8 @@ async function Press() {
     .limit(100);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
-      <p className="meta-mono text-ink/60">International Press Corps</p>
-      <h1 className="mt-2 font-serif text-4xl font-bold text-primary">Press desk</h1>
-      <div className="accent-rule my-5 w-16" />
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 md:px-8 md:py-10">
+      <PageHeader eyebrow="International Press Corps" title="Press desk" />
       {committees.length === 0 ? (
         <Notice title="No committees" message="Your assignment does not cover any committee yet." />
       ) : (

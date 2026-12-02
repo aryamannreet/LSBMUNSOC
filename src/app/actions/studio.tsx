@@ -603,6 +603,8 @@ async function superAdmin() {
 }
 
 function revalidateGlobal() {
+  // The menu lives in the (site) layout, so refresh every hub page.
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/secretariat");
   revalidatePath("/resources");

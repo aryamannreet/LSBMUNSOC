@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { NAV_SETTING_KEY, parseNavConfig } from "@/lib/nav-config";
 import { Navbar, type NavModule } from "./Navbar";
 
 /**
@@ -8,7 +9,7 @@ import { Navbar, type NavModule } from "./Navbar";
 export async function NavbarServer() {
   const supabase = await createClient();
 
-  const [eventsRes, pagesRes, secretariatRes, resourcesRes] = await Promise.all([
+  const [eventsRes, pagesRes, secretariatRes, resourcesRes, navRes] = await Promise.all([
     supabase
       .from("events")
       .select("id, slug, name, status, is_external, external_url, registration_open, start_date")
@@ -21,7 +22,9 @@ export async function NavbarServer() {
       .order("sort_order", { ascending: true }),
     supabase.from("secretariat").select("tier").eq("is_published", true),
     supabase.from("resources").select("category").eq("is_public", true),
+    supabase.from("society_settings").select("value").eq("key", NAV_SETTING_KEY).eq("is_public", true).maybeSingle(),
   ]);
+  const navConfig = parseNavConfig(navRes.data?.value);
 
   const events = eventsRes.data ?? [];
   const pages = pagesRes.data ?? [];
@@ -70,14 +73,14 @@ export async function NavbarServer() {
   const hasExec = secRows.some((r) => (r.tier ?? "executive") === "executive");
   const hasHead = secRows.some((r) => r.tier === "head");
   const secretariatSublinks: { label: string; href: string }[] = [
-    { label: "executive board", href: hasExec ? "/secretariat#tier-executive" : "/secretariat" },
+    { label: "leadership", href: hasExec ? "/secretariat#tier-executive" : "/secretariat" },
   ];
   if (hasHead) secretariatSublinks.push({ label: "heads & directors", href: "/secretariat#tier-head" });
   if (openRegEvent) {
     secretariatSublinks.push({ label: "eb applications", href: `/events/${openRegEvent.slug}/eb-apply` });
   }
 
-  const modules: NavModule[] = [
+  const autoModules: NavModule[] = [
     {
       id: "conferences",
       label: "conferences",
@@ -111,7 +114,22 @@ export async function NavbarServer() {
     },
   ];
 
+  // Apply the editable menu settings: order, visibility, labels, links, and
+  // custom sublinks (empty custom sublinks keep the automatic ones).
+  const modules: NavModule[] = navConfig.modules.flatMap((cfg) => {
+    const auto = autoModules.find((m) => m.id === cfg.id);
+    if (!auto || !cfg.visible) return [];
+    return [
+      {
+        ...auto,
+        label: cfg.label,
+        href: cfg.href,
+        sublinks: cfg.sublinks.length ? cfg.sublinks : auto.sublinks,
+      },
+    ];
+  });
+
   const registerHref = openRegEvent ? `/events/${openRegEvent.slug}/register` : "/conferences";
 
-  return <Navbar modules={modules} registerHref={registerHref} />;
+  return <Navbar modules={modules} registerHref={registerHref} registerLabel={navConfig.register_label} />;
 }

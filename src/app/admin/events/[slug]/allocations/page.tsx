@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHeader } from "@/components/admin/PageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -134,10 +135,8 @@ async function Allocations({ params, searchParams }: Pick<Props, "params" | "sea
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-12">
-      <p className="meta-mono text-ink/60">{event.name}</p>
-      <h1 className="mt-2 font-serif text-4xl font-bold text-primary">Allocations</h1>
-      <div className="accent-rule my-5 w-16" />
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-10">
+      <PageHeader eyebrow={event.name} title="Allocations" description="Review applicants, update their status and allot portfolios." />
 
       <nav aria-label="Application type" className="mb-4 flex gap-6 border-b-hairline">
         {(
@@ -150,7 +149,7 @@ async function Allocations({ params, searchParams }: Pick<Props, "params" | "sea
             key={v}
             href={href(v, "all")}
             aria-current={view === v ? "page" : undefined}
-            className={`-mb-px border-b-2 pb-3 text-sm font-medium ${
+            className={`-mb-px border-b-2 pb-3 text-sm font-medium transition-colors duration-200 ${
               view === v ? "border-primary text-primary" : "border-transparent text-ink/60 hover:text-ink"
             }`}
           >
@@ -165,7 +164,7 @@ async function Allocations({ params, searchParams }: Pick<Props, "params" | "sea
             key={s}
             href={href(view, s)}
             aria-current={status === s ? "true" : undefined}
-            className={`meta-mono border px-3 py-2 ${
+            className={`meta-mono border px-3 py-1.5 transition-colors duration-200 ${
               status === s
                 ? "border-primary bg-primary text-white"
                 : "border-hairline bg-white text-ink/70 hover:border-primary"

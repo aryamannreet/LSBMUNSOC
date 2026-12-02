@@ -7,7 +7,7 @@ import type { StudioData } from "@/lib/studio";
 const StudioWorkspace = dynamic(() => import("./StudioWorkspace"), {
   ssr: false,
   loading: () => (
-    <div className="surface-card meta-mono grid min-h-[60vh] place-items-center text-ink/60" aria-busy="true">
+    <div className="meta-mono grid min-h-dvh place-items-center text-ink/60" aria-busy="true">
       Loading studio
     </div>
   ),

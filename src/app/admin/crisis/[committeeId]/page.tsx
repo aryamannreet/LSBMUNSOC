@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHeader } from "@/components/admin/PageHeader";
 import type { Metadata } from "next";
 import { accessNotice } from "@/components/admin/Notice";
 import { CrisisPublisher } from "@/components/chair/CrisisPublisher";
@@ -38,10 +39,8 @@ async function Crisis({ params }: Pick<Props, "params">) {
   if (!committee) return accessNotice({ status: "not_found" }, "crisis directorate");
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
-      <p className="meta-mono text-ink/60">Crisis directorate</p>
-      <h1 className="mt-2 font-serif text-4xl font-bold text-primary">{committee.name}</h1>
-      <div className="accent-rule my-5 w-16" />
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 md:px-8 md:py-10">
+      <PageHeader eyebrow="Crisis directorate" title={committee.name} />
       <CrisisPublisher
         committeeId={committee.id}
         userId={access.userId}

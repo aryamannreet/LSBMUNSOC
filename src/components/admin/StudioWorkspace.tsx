@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   Copy,
   ExternalLink,
@@ -66,6 +67,7 @@ const toDraft = (p: EventPage): PageDraft => ({
 
 const GLOBAL_ROUTE: Record<GlobalSection, string> = {
   home: "/",
+  menu: "/",
   settings: "/",
   secretariat: "/secretariat",
   resources: "/resources",
@@ -73,10 +75,13 @@ const GLOBAL_ROUTE: Record<GlobalSection, string> = {
 
 const GLOBAL_LABEL: Record<GlobalSection, string> = {
   home: "Home page",
+  menu: "Menu",
   settings: "Settings",
   secretariat: "Secretariat",
   resources: "Resources",
 };
+
+const TAB_LABEL: Record<Tab, string> = { blocks: "Blocks", block: "Edit", theme: "Theme", page: "Page" };
 
 const slugify = (s: string) =>
   s
@@ -262,9 +267,16 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
 
   const tree = (
     <nav aria-label="Page tree" className="space-y-5 p-3 text-sm">
+      <Link
+        href="/admin"
+        className="meta-mono hidden items-center gap-1.5 px-2 text-ink/55 transition-colors hover:text-primary lg:flex"
+      >
+        <ArrowLeft size={12} aria-hidden="true" />
+        Back to overview
+      </Link>
       {data.isSuperAdmin && (
         <TreeGroup label="Global Society">
-          {(["home", "secretariat", "resources", "settings"] as const).map((section) => (
+          {(["home", "menu", "secretariat", "resources", "settings"] as const).map((section) => (
             <TreeItem
               key={section}
               active={sel?.kind === "global" && sel.section === section}
@@ -452,9 +464,19 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
           )}
         </div>
       </div>
-      <p role="status" aria-live="polite" className="meta-mono min-h-6 px-3 pt-2 text-ink/60">
-        {status}
-      </p>
+      <div role="status" aria-live="polite">
+        {status && (
+          <p className="meta-mono flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-3 py-1.5 text-ink/70">
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+              {status}
+            </span>
+            <button type="button" onClick={() => setStatus("")} className="text-ink/45 hover:text-ink">
+              Dismiss
+            </button>
+          </p>
+        )}
+      </div>
 
       <div className="min-h-0 flex-1 overflow-auto">
         {page && draft ? (
@@ -530,7 +552,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
                   tab === t ? "border-primary text-primary" : "border-transparent text-ink/55 hover:text-ink"
                 }`}
               >
-                {t}
+                {TAB_LABEL[t]}
               </button>
             ))}
           </div>
@@ -756,8 +778,8 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grid min-h-[70vh] grid-cols-1 border border-[#E2E8F0] bg-white lg:h-[calc(100dvh-12rem)] lg:min-h-[560px] lg:grid-cols-[260px_minmax(0,1fr)_380px]">
-        <div className="overflow-y-auto border-b border-[#E2E8F0] lg:border-b-0 lg:border-r">{tree}</div>
+      <div className="grid min-h-[70vh] grid-cols-1 bg-white lg:h-dvh lg:min-h-[560px] lg:grid-cols-[250px_minmax(0,1fr)_380px]">
+        <div className="overflow-y-auto border-b border-[#E2E8F0] bg-white lg:border-b-0 lg:border-r">{tree}</div>
         {center}
         {inspector}
       </div>

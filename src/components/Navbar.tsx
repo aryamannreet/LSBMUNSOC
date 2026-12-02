@@ -35,7 +35,7 @@ const DEFAULT_MODULES: NavModule[] = [
     id: "secretariat",
     label: "secretariat",
     href: "/secretariat",
-    sublinks: [{ label: "executive board", href: "/secretariat" }],
+    sublinks: [{ label: "leadership", href: "/secretariat" }],
     icon: "secretariat",
   },
   {
@@ -116,9 +116,11 @@ function isActive(pathname: string, href: string) {
 export function Navbar({
   modules = DEFAULT_MODULES,
   registerHref = "/conferences",
+  registerLabel = "Register Now",
 }: {
   modules?: NavModule[];
   registerHref?: string;
+  registerLabel?: string;
 }) {
   const pathname = usePathname();
   const reduce = useReducedMotion() ?? false;
@@ -197,7 +199,7 @@ export function Navbar({
             href={registerHref}
             className="group flex h-full w-full shrink-0 items-center gap-2 border-l border-[#255A91] bg-[#EEF5FC] px-6 font-sans text-xs font-bold uppercase tracking-[0.1em] text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
           >
-            <span>Register Now</span>
+            <span>{registerLabel}</span>
             <ArrowUpRight
               size={15}
               className="transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"

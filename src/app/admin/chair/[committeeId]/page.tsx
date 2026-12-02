@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHeader } from "@/components/admin/PageHeader";
 import type { Metadata } from "next";
 import { accessNotice } from "@/components/admin/Notice";
 import { ChairConsole } from "@/components/chair/ChairConsole";
@@ -44,10 +45,8 @@ async function Chair({ params }: Pick<Props, "params">) {
   const initialSession = rows.find((s) => s.status !== "closed") ?? rows[0] ?? null;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10">
-      <p className="meta-mono text-ink/60">Chair console</p>
-      <h1 className="mt-2 font-serif text-4xl font-bold text-primary">{committee.name}</h1>
-      <div className="accent-rule my-5 w-16" />
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-10">
+      <PageHeader eyebrow="Chair console" title={committee.name} />
       <ChairConsole
         key={initialSession?.id ?? "none"}
         committee={{

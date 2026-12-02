@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import {
   deleteResource,
   deleteSecretariat,
@@ -13,10 +13,17 @@ import {
 import type { StudioData } from "@/lib/studio";
 import type { Resource, ResourceCategory, Secretariat, SocietySetting } from "@/types/database";
 import { HOME_SETTING_KEY, parseHomeContent, type HomeContent } from "@/lib/home-content";
+import {
+  DEFAULT_NAV,
+  MAX_NAV_SUBLINKS,
+  NAV_SETTING_KEY,
+  parseNavConfig,
+  type NavConfig,
+} from "@/lib/nav-config";
 import { MediaField } from "./MediaField";
 import { Btn, Field, inputCls } from "./ui";
 
-export type GlobalSection = "home" | "settings" | "secretariat" | "resources";
+export type GlobalSection = "home" | "menu" | "settings" | "secretariat" | "resources";
 
 const CATEGORIES: { value: ResourceCategory; label: string }[] = [
   { value: "background_guide", label: "Background guide" },
@@ -38,6 +45,7 @@ interface Props {
 /** Inspector for society-wide content. Each section is a list plus one edit form. */
 export function GlobalPanel({ section, data, onStatus, onSaved }: Props) {
   if (section === "home") return <HomeEditor rows={data.settings} onStatus={onStatus} onSaved={onSaved} />;
+  if (section === "menu") return <MenuEditor rows={data.settings} onStatus={onStatus} onSaved={onSaved} />;
   if (section === "settings") return <Settings rows={data.settings} onStatus={onStatus} onSaved={onSaved} />;
   if (section === "secretariat")
     return <SecretariatEditor rows={data.secretariat} onStatus={onStatus} onSaved={onSaved} />;
@@ -225,6 +233,132 @@ function HomeEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
         <Save size={13} aria-hidden="true" />
         Save home page
       </Btn>
+    </div>
+  );
+}
+
+/* ---------------------------------- menu ---------------------------------- */
+
+function MenuEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
+  const { pending, run } = useRun(onStatus, onSaved);
+  const existing = rows.find((r) => r.key === NAV_SETTING_KEY) ?? null;
+  const [form, setForm] = useState<NavConfig>(() => parseNavConfig(existing?.value));
+
+  const patch = (i: number, p: Partial<NavConfig["modules"][number]>) =>
+    setForm((f) => ({ ...f, modules: f.modules.map((m, j) => (j === i ? { ...m, ...p } : m)) }));
+  const move = (i: number, d: -1 | 1) =>
+    setForm((f) => {
+      const modules = [...f.modules];
+      const k = i + d;
+      if (k < 0 || k >= modules.length) return f;
+      [modules[i], modules[k]] = [modules[k], modules[i]];
+      return { ...f, modules };
+    });
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-ink/60">
+        Edits the main menu on the public hub. Links must start with / or https://. Leave a column&apos;s sublinks empty
+        to keep the automatic ones (events, resources and secretariat tiers).
+      </p>
+
+      {form.modules.map((m, i) => (
+        <div key={m.id} className="space-y-2 border border-[#E2E8F0] bg-white p-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="meta-mono text-ink/60">Column {i + 1} · {m.id}</p>
+            <div className="flex items-center gap-1">
+              <Btn aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
+                <ArrowUp size={12} aria-hidden="true" />
+              </Btn>
+              <Btn aria-label="Move down" disabled={i === form.modules.length - 1} onClick={() => move(i, 1)}>
+                <ArrowDown size={12} aria-hidden="true" />
+              </Btn>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-ink/70">
+            <input type="checkbox" checked={m.visible} onChange={(e) => patch(i, { visible: e.target.checked })} />
+            Show in menu
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="Label">
+              <input value={m.label} onChange={(e) => patch(i, { label: e.target.value })} className={inputCls} />
+            </Field>
+            <Field label="Link">
+              <input value={m.href} onChange={(e) => patch(i, { href: e.target.value })} className={inputCls} />
+            </Field>
+          </div>
+          <p className="meta-mono text-ink/60">Custom sublinks ({m.sublinks.length}/{MAX_NAV_SUBLINKS})</p>
+          {m.sublinks.map((s, k) => (
+            <div key={k} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+              <Field label="Label">
+                <input
+                  value={s.label}
+                  onChange={(e) =>
+                    patch(i, { sublinks: m.sublinks.map((x, j) => (j === k ? { ...x, label: e.target.value } : x)) })
+                  }
+                  className={inputCls}
+                />
+              </Field>
+              <Field label="Link">
+                <input
+                  value={s.href}
+                  onChange={(e) =>
+                    patch(i, { sublinks: m.sublinks.map((x, j) => (j === k ? { ...x, href: e.target.value } : x)) })
+                  }
+                  className={inputCls}
+                />
+              </Field>
+              <Btn
+                variant="danger"
+                aria-label="Remove sublink"
+                onClick={() => patch(i, { sublinks: m.sublinks.filter((_, j) => j !== k) })}
+              >
+                <Trash2 size={12} aria-hidden="true" />
+              </Btn>
+            </div>
+          ))}
+          {m.sublinks.length < MAX_NAV_SUBLINKS && (
+            <Btn onClick={() => patch(i, { sublinks: [...m.sublinks, { label: "", href: "/" }] })}>
+              <Plus size={12} aria-hidden="true" />
+              Add sublink
+            </Btn>
+          )}
+        </div>
+      ))}
+
+      <Field label="Register button label">
+        <input
+          value={form.register_label}
+          onChange={(e) => setForm((f) => ({ ...f, register_label: e.target.value }))}
+          className={inputCls}
+        />
+      </Field>
+
+      <div className="flex gap-2">
+        <Btn
+          variant="primary"
+          disabled={pending}
+          onClick={() =>
+            run(
+              () =>
+                saveSetting({
+                  id: existing?.id,
+                  key: NAV_SETTING_KEY,
+                  valueJson: JSON.stringify(form),
+                  description: "Main menu configuration",
+                  is_public: true,
+                }),
+              "Menu saved.",
+            )
+          }
+        >
+          <Save size={13} aria-hidden="true" />
+          Save menu
+        </Btn>
+        <Btn disabled={pending} onClick={() => setForm(parseNavConfig(DEFAULT_NAV))}>
+          Reset to defaults
+        </Btn>
+      </div>
     </div>
   );
 }
