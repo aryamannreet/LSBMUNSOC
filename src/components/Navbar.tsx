@@ -154,15 +154,16 @@ export function Navbar({
   if (pathname.startsWith("/admin") || pathname.startsWith("/events")) return null;
 
   return (
+    <>
     <header className="sticky top-0 z-50 border-b border-[#255A91] shadow-[0_6px_24px_rgba(4,18,36,0.45)] bg-[#0B335E]/95 text-[#E8F1FA] backdrop-blur-md">
       <div className="mx-auto flex max-w-[1600px] items-stretch justify-between">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-3 border-r border-[#255A91] px-4 py-3 transition-colors hover:bg-[#114276] md:px-5"
+          className="flex shrink-0 items-center gap-2.5 border-r border-[#255A91] px-3 py-3 transition-colors hover:bg-[#114276] sm:gap-3 sm:px-4 md:px-5"
           aria-label="Legacy MUN Society home"
         >
           <EmblemMark />
-          <span className="font-sans text-lg font-medium leading-[1.05] tracking-[-0.01em] text-[#EEF5FC]">
+          <span className="font-sans text-base font-medium leading-[1.05] sm:text-lg tracking-[-0.01em] text-[#EEF5FC]">
             Legacy MUN
             <br />
             Society
@@ -225,7 +226,7 @@ export function Navbar({
 
         <button
           type="button"
-          className="flex items-center px-4 text-[#EEF5FC] lg:hidden"
+          className="flex min-w-14 items-center justify-center px-4 text-[#EEF5FC] lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-drawer"
@@ -235,60 +236,70 @@ export function Navbar({
         </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              className="fixed inset-0 top-[68px] z-40 bg-[#061C33]/75 lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
-              onClick={() => setOpen(false)}
-            />
-            <motion.nav
-              id="mobile-drawer"
-              aria-label="Mobile"
-              className="fixed inset-y-0 right-0 top-[68px] z-50 flex w-[82%] max-w-sm flex-col border-l border-[#255A91] bg-[#0B335E] px-6 py-7 lg:hidden"
-              initial={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
-              transition={{ duration: reduce ? 0.15 : 0.4, ease: EASE }}
-            >
-              <ul className="divide-y divide-[#255A91] border-y border-[#255A91]">
-                {modules.map((mod) => {
-                  const active = isActive(pathname, mod.href);
-                  return (
-                    <li key={mod.id} className="py-4">
-                      <Link
-                        href={mod.href}
-                        onClick={() => setOpen(false)}
-                        className={`font-sans text-2xl tracking-[-0.01em] ${
-                          active ? "text-[#B5E582]" : "text-[#EEF5FC]"
-                        }`}
-                      >
-                        {mod.label}
-                      </Link>
-                      <div className="mt-2 flex flex-wrap gap-3">
-                        {mod.sublinks.map((sub) => (
-                          <Link
-                            key={sub.label}
-                            href={sub.href}
-                            onClick={() => setOpen(false)}
-                            className="font-sans text-sm text-[#9CC5F0] hover:text-[#B5E582]"
-                          >
-                            {sub.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
     </header>
+
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            className="fixed inset-0 top-[65px] z-40 bg-[#041224]/80 lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
+            onClick={() => setOpen(false)}
+          />
+          <motion.nav
+            id="mobile-drawer"
+            aria-label="Mobile"
+            className="fixed bottom-0 right-0 top-[65px] z-50 flex w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain border-l border-[#255A91] bg-[#0B335E] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 lg:hidden"
+            initial={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
+            transition={{ duration: reduce ? 0.15 : 0.4, ease: EASE }}
+          >
+            <ul className="divide-y divide-[#255A91] border-y border-[#255A91]">
+              {modules.map((mod) => {
+                const active = isActive(pathname, mod.href);
+                return (
+                  <li key={mod.id} className="py-3.5">
+                    <Link
+                      href={mod.href}
+                      onClick={() => setOpen(false)}
+                      className={`block py-1 font-sans text-2xl tracking-[-0.01em] ${
+                        active ? "text-[#B5E582]" : "text-[#EEF5FC]"
+                      }`}
+                    >
+                      {mod.label}
+                    </Link>
+                    <div className="mt-2 flex flex-wrap gap-3">
+                      {mod.sublinks.map((sub) => (
+                        <Link
+                          key={sub.label}
+                          href={sub.href}
+                          onClick={() => setOpen(false)}
+                          className="py-1.5 font-sans text-sm text-[#9CC5F0] hover:text-[#B5E582]"
+                        >
+                          {sub.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link
+              href={registerHref}
+              onClick={() => setOpen(false)}
+              className="mt-6 flex items-center justify-center gap-2 bg-[#EEF5FC] px-6 py-4 font-sans text-sm font-semibold text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
+            >
+              <span>{registerLabel}</span>
+              <ArrowUpRight size={16} />
+            </Link>
+          </motion.nav>
+        </>
+      )}
+    </AnimatePresence>
+    </>
   );
 }

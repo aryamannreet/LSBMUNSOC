@@ -73,9 +73,14 @@ li {
 /* Metadata / codes / timers */
 .meta-mono {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+@media (min-width: 640px) {
+  .meta-mono {
+    font-size: 11px;
+  }
 }
 
 /* Clean 1px border utilities */

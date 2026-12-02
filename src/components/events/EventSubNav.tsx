@@ -93,7 +93,7 @@ export function EventSubNav({
         <div className="flex min-w-0 items-center gap-4">
           <Link
             href="/"
-            className="meta-mono shrink-0 text-ink/60 transition-colors duration-200 hover:text-ink"
+            className="meta-mono shrink-0 py-3 text-ink/60 transition-colors duration-200 hover:text-ink"
           >
             <span aria-hidden="true">←</span> Legacy MUNSoc
           </Link>
@@ -170,7 +170,7 @@ export function EventSubNav({
           <div className="hidden md:block">{cta}</div>
           <button
             type="button"
-            className="-mr-2 p-2 text-ink md:hidden"
+            className="-mr-3 p-3 text-ink md:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileAt(mobileOpen ? null : pathname)}
