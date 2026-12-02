@@ -95,6 +95,11 @@ async function HomeContent() {
 
       {/* HERO: stacked on phones/tablets, two columns from lg. Content is capped on ultrawide screens. */}
       <section className="relative w-full overflow-hidden lg:min-h-[max(34rem,calc(100svh-88px))]">
+        {/* Desktop-only blueprint grid, fading out toward the bottom and left. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_right,rgba(93,168,240,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(93,168,240,0.07)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_75%_40%,black,transparent_70%)] lg:block"
+        />
         <div className="mx-auto grid w-full max-w-[1680px] grid-cols-1 px-5 sm:px-8 lg:min-h-[inherit] lg:grid-cols-2 lg:items-stretch lg:px-14 lg:pt-16">
           <div className="relative z-10 flex flex-col justify-center pb-10 pt-6 sm:pb-12 sm:pt-8 lg:py-16 lg:pr-10 xl:pr-16">
             <HeroFade>
@@ -138,15 +143,15 @@ async function HomeContent() {
           {/* Visual: fixed fluid height when stacked (above the text on phones/tablets), fills the column on desktop. */}
           <HeroParallax className="relative z-0 order-first -mx-5 -mb-14 h-[clamp(17rem,86vw,30rem)] sm:-mx-8 sm:-mb-20 lg:order-none lg:mx-0 lg:mb-0 lg:h-auto">
             {/* Phone/tablet poster treatment: glow, rings and a fade so the artwork melts into the page. */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
-              <div className="absolute -right-[10%] top-[8%] h-[88%] aspect-square rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(93,168,240,0.34),rgba(21,101,180,0.12)_55%,transparent_72%)]" />
-              <svg className="absolute -right-[18%] top-[2%] h-[100%] aspect-square" viewBox="0 0 200 200" fill="none">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="absolute -right-[10%] top-[8%] h-[88%] lg:-right-[4%] lg:top-[4%] lg:h-[92%] aspect-square rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(93,168,240,0.34),rgba(21,101,180,0.12)_55%,transparent_72%)]" />
+              <svg className="absolute -right-[18%] top-[2%] h-[100%] aspect-square lg:-right-[8%] lg:top-0 lg:h-[100%]" viewBox="0 0 200 200" fill="none">
                 <circle cx="100" cy="100" r="96" stroke="#5DA8F0" strokeOpacity="0.35" strokeWidth="0.5" />
                 <circle cx="100" cy="100" r="74" stroke="#88C64B" strokeOpacity="0.35" strokeWidth="0.5" strokeDasharray="1.5 3" />
                 <circle cx="100" cy="100" r="52" stroke="#5DA8F0" strokeOpacity="0.25" strokeWidth="0.5" />
               </svg>
-              <div className="absolute inset-x-0 top-0 h-px bg-[#255A91]" />
-              <div className="absolute inset-y-0 left-5 w-px bg-gradient-to-b from-[#255A91]/70 to-transparent sm:left-8" />
+              <div className="absolute inset-x-0 top-0 h-px bg-[#255A91] lg:hidden" />
+              <div className="absolute inset-y-0 left-5 w-px bg-gradient-to-b from-[#255A91]/70 to-transparent sm:left-8 lg:hidden" />
             </div>
             <DitheredFocalVisual src="/focal.png" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#092C52] via-[#092C52]/70 to-transparent lg:hidden" />
