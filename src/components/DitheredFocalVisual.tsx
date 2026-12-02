@@ -148,7 +148,7 @@ export function DitheredFocalVisual({ src = "/focal.png" }: { src?: string }) {
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none relative h-full min-h-[460px] w-full select-none"
+      className="pointer-events-none relative h-full min-h-[18rem] w-full select-none"
     >
       <img
         ref={imgRef}

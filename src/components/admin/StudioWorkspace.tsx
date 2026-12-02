@@ -65,9 +65,17 @@ const toDraft = (p: EventPage): PageDraft => ({
 });
 
 const GLOBAL_ROUTE: Record<GlobalSection, string> = {
+  home: "/",
   settings: "/",
   secretariat: "/secretariat",
   resources: "/resources",
+};
+
+const GLOBAL_LABEL: Record<GlobalSection, string> = {
+  home: "Home page",
+  settings: "Settings",
+  secretariat: "Secretariat",
+  resources: "Resources",
 };
 
 const slugify = (s: string) =>
@@ -116,7 +124,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
   const [sel, setSel] = useState<Selection | null>(() => {
     const home = data.pages.find((p) => p.kind === "event_home") ?? data.pages[0];
     if (home) return { kind: "page", id: home.id };
-    return data.isSuperAdmin ? { kind: "global", section: "settings" } : null;
+    return data.isSuperAdmin ? { kind: "global", section: "home" } : null;
   });
 
   const baseOf = (p: EventPage) => saved[p.id] ?? toDraft(p);
@@ -256,13 +264,13 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
     <nav aria-label="Page tree" className="space-y-5 p-3 text-sm">
       {data.isSuperAdmin && (
         <TreeGroup label="Global Society">
-          {(["settings", "secretariat", "resources"] as const).map((section) => (
+          {(["home", "secretariat", "resources", "settings"] as const).map((section) => (
             <TreeItem
               key={section}
               active={sel?.kind === "global" && sel.section === section}
               onClick={() => select({ kind: "global", section })}
             >
-              {section === "settings" ? "Settings" : section === "secretariat" ? "Secretariat" : "Resources"}
+              {GLOBAL_LABEL[section]}
             </TreeItem>
           ))}
         </TreeGroup>

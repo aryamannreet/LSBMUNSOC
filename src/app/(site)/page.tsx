@@ -7,7 +7,17 @@ import { eventJsonLd, organizationJsonLd } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { DitheredFocalVisual } from "@/components/DitheredFocalVisual";
 import { LiveDot } from "@/components/hub/LiveDot";
+import {
+  DrawRule,
+  HeroFade,
+  HeroLines,
+  HeroParallax,
+  Reveal,
+  Stagger,
+  StaggerItem,
+} from "@/components/motion/HomeMotion";
 import { EVENT_TYPE_LABEL, formatDateRange } from "@/lib/format";
+import { HOME_SETTING_KEY, parseHomeContent } from "@/lib/home-content";
 import type { Event } from "@/types/database";
 
 const HOME_DESCRIPTION =
@@ -24,40 +34,8 @@ type SecretariatMember = {
   id: string;
   name: string;
   role: string;
-  department?: string | null;
-  photoUrl?: string | null;
+  photoUrl: string | null;
 };
-
-const FALLBACK_SECRETARIAT: SecretariatMember[] = [
-  {
-    id: "01",
-    name: "Executive Officer",
-    role: "Secretary-General",
-    department: "Secretariat",
-    photoUrl: null,
-  },
-  {
-    id: "02",
-    name: "Operations Lead",
-    role: "Director-General",
-    department: "Secretariat",
-    photoUrl: null,
-  },
-  {
-    id: "03",
-    name: "Advocacy Chair",
-    role: "Head of Moot Court",
-    department: "Moot Bench",
-    photoUrl: null,
-  },
-  {
-    id: "04",
-    name: "Delegation Lead",
-    role: "Head of Delegate Affairs",
-    department: "Outreach",
-    photoUrl: null,
-  },
-];
 
 function getInitials(name: string) {
   return name
@@ -68,44 +46,11 @@ function getInitials(name: string) {
     .join("");
 }
 
-function normalizeSecretariatRows(rows: Record<string, unknown>[] | null | undefined): SecretariatMember[] {
-  if (!rows || rows.length === 0) return FALLBACK_SECRETARIAT;
-
-  return rows.map((row, index) => {
-    const rawName =
-      (typeof row.name === "string" && row.name) ||
-      (typeof row.full_name === "string" && row.full_name) ||
-      `Officer 0${index + 1}`;
-    const rawRole =
-      (typeof row.role === "string" && row.role) ||
-      (typeof row.title === "string" && row.title) ||
-      (typeof row.position === "string" && row.position) ||
-      "Executive Board";
-    const rawDept =
-      (typeof row.department === "string" && row.department) ||
-      (typeof row.portfolio === "string" && row.portfolio) ||
-      null;
-    const rawPhoto =
-      (typeof row.photo_url === "string" && row.photo_url) ||
-      (typeof row.avatar_url === "string" && row.avatar_url) ||
-      (typeof row.image_url === "string" && row.image_url) ||
-      null;
-
-    return {
-      id: typeof row.id === "string" || typeof row.id === "number" ? String(row.id) : `sec-${index + 1}`,
-      name: rawName,
-      role: rawRole,
-      department: rawDept,
-      photoUrl: rawPhoto,
-    };
-  });
-}
-
 async function getHomeData() {
   const supabase = await createClient();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [flagshipRes, secretariatRes] = await Promise.all([
+  const [flagshipRes, secretariatRes, settingRes] = await Promise.all([
     supabase
       .from("events")
       .select("*")
@@ -115,61 +60,85 @@ async function getHomeData() {
       .gte("end_date", today)
       .order("start_date", { ascending: true })
       .limit(1),
-    supabase.from("secretariat").select("*").limit(4),
+    // Society-wide executive members only, in the order set in the admin panel.
+    supabase
+      .from("secretariat")
+      .select("id, name, title, photo_url")
+      .eq("is_published", true)
+      .is("event_id", null)
+      .eq("tier", "executive")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true })
+      .limit(12),
+    supabase.from("society_settings").select("value").eq("key", HOME_SETTING_KEY).maybeSingle(),
   ]);
 
+  const content = parseHomeContent(settingRes.data?.value);
+  const secretariat: SecretariatMember[] = (secretariatRes.data ?? [])
+    .slice(0, content.secretariat.limit)
+    .map((m) => ({ id: m.id, name: m.name, role: m.title, photoUrl: m.photo_url }));
+
   return {
+    content,
     flagship: (flagshipRes.data?.[0] ?? null) as Event | null,
-    secretariat: normalizeSecretariatRows(secretariatRes.data as Record<string, unknown>[] | null),
+    secretariat,
   };
 }
 
 async function HomeContent() {
-  const { flagship, secretariat } = await getHomeData();
+  const { content, flagship, secretariat } = await getHomeData();
+  const { hero, campus } = content;
 
   return (
     <>
       <JsonLd data={flagship ? [organizationJsonLd(), eventJsonLd(flagship)] : organizationJsonLd()} />
 
-      {/* PURE ABOVE-THE-FOLD HERO STAGE */}
-      <section className="relative flex min-h-[calc(100vh-88px)] w-full flex-col justify-between px-6 pt-12 pb-0 md:px-10 lg:flex-row lg:items-stretch lg:px-14 lg:pt-16">
-        <div className="relative z-10 flex w-full flex-col justify-center pb-14 lg:w-[50%] lg:pr-10 lg:pb-20">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
-              Legacy School Bangalore // Bengaluru
-            </p>
-            <h1 className="mt-5 font-serif text-5xl font-normal uppercase leading-[0.94] tracking-[-0.02em] text-[#EEF5FC] sm:text-6xl xl:text-[5.25rem]">
-              <span className="block">Model UN.</span>
-              <span className="block text-[#5DA8F0]">Moot Court.</span>
-              <span className="block text-[#88C64B]">Intra-MUN.</span>
-            </h1>
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-[#C6DEF5] md:text-lg">
-              The Legacy MUN Society trains students to research, argue and negotiate. We host
-              conferences, send delegations, and publish the resources we wish we had on day one.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
+      {/* HERO: stacked on phones/tablets, two columns from lg. Content is capped on ultrawide screens. */}
+      <section className="relative w-full overflow-hidden lg:min-h-[max(34rem,calc(100svh-88px))]">
+        <div className="mx-auto grid w-full max-w-[1680px] grid-cols-1 px-5 pt-10 sm:px-8 sm:pt-14 lg:min-h-[inherit] lg:grid-cols-2 lg:items-stretch lg:px-14 lg:pt-16">
+          <div className="relative z-10 flex flex-col justify-center pb-10 sm:pb-12 lg:py-16 lg:pr-10 xl:pr-16">
+            <HeroFade>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B5E582] sm:text-xs">
+                {hero.eyebrow}
+              </p>
+            </HeroFade>
+            <HeroLines
+              className="mt-4 font-serif text-[clamp(2.25rem,10.5vw,3.75rem)] font-normal uppercase leading-[0.96] tracking-[-0.02em] text-[#EEF5FC] sm:mt-5 sm:text-[clamp(3rem,8vw,4.5rem)] lg:text-[clamp(3.25rem,5.2vw,5.5rem)]"
+              lines={[
+                { text: hero.line1 },
+                { text: hero.line2, className: "text-[#5DA8F0]" },
+                { text: hero.line3, className: "text-[#88C64B]" },
+              ]}
+            />
+            <HeroFade delay={0.35}>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#C6DEF5] sm:mt-7 md:text-lg">
+                {hero.body}
+              </p>
+            </HeroFade>
+            <HeroFade delay={0.5} className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center sm:mt-9">
               <Link
-                href="/conferences"
-                className="group inline-flex items-center gap-2 rounded-sm bg-[#EEF5FC] px-7 py-3.5 font-sans text-sm font-semibold tracking-[-0.01em] text-[#092C52] shadow-sm transition-colors hover:bg-[#D5E7FA]"
+                href={hero.primary_href}
+                className="group inline-flex items-center justify-center gap-2 rounded-sm bg-[#EEF5FC] px-7 py-3.5 font-sans text-sm font-semibold tracking-[-0.01em] text-[#092C52] shadow-sm transition-colors hover:bg-[#D5E7FA]"
               >
-                Explore Conferences
+                {hero.primary_label}
                 <ArrowUpRight
                   size={16}
                   className="transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
                 />
               </Link>
               <Link
-                href="/resources"
-                className="inline-flex items-center gap-2 rounded-sm border border-white/20 bg-white/[0.06] px-7 py-3.5 font-sans text-sm font-semibold tracking-[-0.01em] text-[#EEF5FC] transition-colors hover:border-white/35 hover:bg-white/[0.11]"
+                href={hero.secondary_href}
+                className="inline-flex items-center justify-center gap-2 rounded-sm border border-white/20 bg-white/[0.06] px-7 py-3.5 font-sans text-sm font-semibold tracking-[-0.01em] text-[#EEF5FC] transition-colors hover:border-white/35 hover:bg-white/[0.11]"
               >
-                Delegate Resources
+                {hero.secondary_label}
               </Link>
-            </div>
+            </HeroFade>
           </div>
-        </div>
 
-        <div className="relative z-0 flex w-full items-end justify-end lg:w-[50%]">
-          <DitheredFocalVisual src="/focal.png" />
+          {/* Visual: fixed fluid height when stacked, fills the column on desktop. */}
+          <HeroParallax className="relative z-0 -mx-5 h-[clamp(18rem,78vw,34rem)] sm:-mx-8 lg:mx-0 lg:h-auto">
+            <DitheredFocalVisual src="/focal.png" />
+          </HeroParallax>
         </div>
       </section>
 
@@ -178,6 +147,7 @@ async function HomeContent() {
         aria-label="Featured flagship event"
         className="w-full border-t border-[#255A91] bg-[#072240] px-6 py-14 md:px-10 lg:px-14 lg:py-20"
       >
+        <Reveal>
         {flagship ? (
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
@@ -232,7 +202,7 @@ async function HomeContent() {
                   href={`/events/${flagship.slug}`}
                   className="group inline-flex items-center gap-2 rounded-sm bg-[#EEF5FC] px-6 py-3.5 font-sans text-xs font-bold uppercase tracking-[0.08em] text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
                 >
-                  <span>Open the microsite</span>
+                  <span>{content.flagship.cta_label}</span>
                   <ArrowUpRight
                     size={15}
                     className="transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
@@ -242,47 +212,51 @@ async function HomeContent() {
             </div>
           </div>
         ) : (
-          <p className="text-sm leading-relaxed text-[#C6DEF5]">
-            Our next flagship conference will be announced soon. Browse the directory for past and
-            upcoming events.
-          </p>
+          <p className="text-sm leading-relaxed text-[#C6DEF5]">{content.flagship.empty_text}</p>
         )}
+        </Reveal>
       </section>
 
-      {/* SECRETARIAT BAND */}
+      {/* SECRETARIAT BAND (hidden until at least one member is published) */}
+      {secretariat.length > 0 && (
       <section
         aria-labelledby="secretariat-heading"
         className="w-full border-t border-[#255A91] bg-[#0B335E]"
       >
-        <div className="flex flex-col justify-between gap-4 border-b border-[#255A91] px-6 py-9 md:flex-row md:items-end md:px-10 lg:px-14 lg:py-10">
+        <Reveal className="flex flex-col justify-between gap-4 border-b border-[#255A91] px-6 py-9 md:flex-row md:items-end md:px-10 lg:px-14 lg:py-10">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
-              Executive Board // 2026–27
+              {content.secretariat.eyebrow}
             </p>
             <h2
               id="secretariat-heading"
               className="mt-2 font-serif text-4xl font-normal tracking-[-0.02em] text-[#EEF5FC] sm:text-5xl"
             >
-              The Secretariat
+              {content.secretariat.heading}
             </h2>
           </div>
           <Link
             href="/secretariat"
             className="group inline-flex items-center gap-2 self-start rounded-sm border border-white/20 bg-white/[0.05] px-5 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#EEF5FC] transition-colors hover:border-white/35 hover:bg-white/[0.1] md:self-auto"
           >
-            <span>Full Roster</span>
+            <span>{content.secretariat.button_label}</span>
             <ArrowUpRight
               size={14}
               className="transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
             />
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="grid divide-y divide-[#255A91] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <Stagger
+          gap={0.12}
+          className={`grid divide-y divide-[#255A91] sm:grid-cols-2 lg:divide-x lg:divide-y-0 ${
+            secretariat.length === 1 ? "lg:grid-cols-1" : secretariat.length === 2 ? "lg:grid-cols-2" : secretariat.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+          }`}
+        >
           {secretariat.map((member) => (
-            <div
+            <StaggerItem
               key={member.id}
-              className="flex min-h-[400px] flex-col justify-between px-6 py-9 transition-colors hover:bg-white/[0.025] md:px-10 lg:min-h-[440px] lg:px-8 xl:px-12"
+              className="group flex min-h-[400px] flex-col justify-between px-6 py-9 transition-colors duration-300 hover:bg-white/[0.035] md:px-10 lg:min-h-[440px] lg:px-8 xl:px-12"
             >
               <div>
                 <div className="aspect-[4/3] w-full overflow-hidden border border-[#255A91] bg-[#082546]">
@@ -290,12 +264,12 @@ async function HomeContent() {
                     <img
                       src={member.photoUrl}
                       alt={member.name}
-                      className="h-full w-full object-cover object-top"
+                      className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col justify-between p-4">
                       <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9CC5F0]/75">
-                        PORTRAIT // UNASSIGNED
+                        Portrait pending
                       </span>
                       <span className="font-serif text-4xl font-normal tracking-[-0.02em] text-[#EEF5FC]/80">
                         {getInitials(member.name)}
@@ -311,34 +285,33 @@ async function HomeContent() {
                   {member.role}
                 </p>
               </div>
-              <div className="mt-8 h-px w-10 bg-[#689F38]" />
-            </div>
+              <DrawRule className="mt-8 h-px w-10 bg-[#689F38]" />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
+      )}
 
       {/* CAMPUS LOCATION BAND */}
       <section
         aria-labelledby="location-heading"
         className="w-full border-t border-[#255A91] bg-[#072240]"
       >
-        <div className="grid min-h-[480px] lg:min-h-[560px] lg:grid-cols-12">
+        <Reveal className="grid min-h-[480px] lg:min-h-[560px] lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-10 px-6 py-12 md:px-10 lg:col-span-5 lg:border-r lg:border-[#255A91] lg:px-14 lg:py-16">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
-                Campus & Venue
+                {campus.eyebrow}
               </p>
               <h2
                 id="location-heading"
                 className="mt-3 font-serif text-4xl font-normal tracking-[-0.02em] text-[#EEF5FC] sm:text-5xl"
               >
-                Legacy School Bangalore
+                {campus.heading}
               </h2>
               <p className="mt-5 flex items-start gap-2.5 text-sm leading-relaxed text-[#C6DEF5] md:text-base">
                 <MapPin size={17} className="mt-1 shrink-0 text-[#88C64B]" />
-                <span>
-                  6/1A, 6/2, Byrathi, Hennur–Bagalur Main Road, Bengaluru, Karnataka 560077, India
-                </span>
+                <span>{campus.address}</span>
               </p>
             </div>
 
@@ -346,22 +319,22 @@ async function HomeContent() {
               <dl className="border-t border-white/15 pt-6">
                 <div>
                   <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#9CC5F0]">
-                    Transit Access
+                    {campus.transit_label}
                   </dt>
                   <dd className="mt-1 font-mono text-xs font-medium text-[#EEF5FC]">
-                    25 min from BLR Airport
+                    {campus.transit_value}
                   </dd>
                 </div>
               </dl>
 
               <div>
                 <a
-                  href="https://maps.google.com/?q=Legacy+School+Bangalore+Byrathi"
+                  href={campus.maps_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-2 rounded-sm bg-[#EEF5FC] px-6 py-3 font-sans text-xs font-bold uppercase tracking-[0.08em] text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
                 >
-                  <span>Open in Google Maps</span>
+                  <span>{campus.maps_button_label}</span>
                   <ArrowUpRight
                     size={15}
                     className="transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
@@ -373,14 +346,14 @@ async function HomeContent() {
 
           <div className="relative min-h-[440px] w-full bg-[#092C52] lg:col-span-7 lg:min-h-[560px]">
             <iframe
-              title="Legacy School Bangalore Map"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=77.6360%2C13.0540%2C77.6610%2C13.0730&layer=mapnik&marker=13.0637%2C77.6486"
+              title={`${campus.heading} map`}
+              src={campus.map_embed_url}
               className="h-full min-h-[440px] w-full border-0 opacity-85 contrast-125 invert hue-rotate-180 saturate-50 lg:min-h-[560px]"
               loading="lazy"
             />
             <div className="pointer-events-none absolute inset-0 border-t border-[#255A91] lg:border-t-0" />
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

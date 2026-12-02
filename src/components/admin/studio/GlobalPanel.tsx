@@ -12,10 +12,11 @@ import {
 } from "@/app/actions/studio";
 import type { StudioData } from "@/lib/studio";
 import type { Resource, ResourceCategory, Secretariat, SocietySetting } from "@/types/database";
+import { HOME_SETTING_KEY, parseHomeContent, type HomeContent } from "@/lib/home-content";
 import { MediaField } from "./MediaField";
 import { Btn, Field, inputCls } from "./ui";
 
-export type GlobalSection = "settings" | "secretariat" | "resources";
+export type GlobalSection = "home" | "settings" | "secretariat" | "resources";
 
 const CATEGORIES: { value: ResourceCategory; label: string }[] = [
   { value: "background_guide", label: "Background guide" },
@@ -36,6 +37,7 @@ interface Props {
 
 /** Inspector for society-wide content. Each section is a list plus one edit form. */
 export function GlobalPanel({ section, data, onStatus, onSaved }: Props) {
+  if (section === "home") return <HomeEditor rows={data.settings} onStatus={onStatus} onSaved={onSaved} />;
   if (section === "settings") return <Settings rows={data.settings} onStatus={onStatus} onSaved={onSaved} />;
   if (section === "secretariat")
     return <SecretariatEditor rows={data.secretariat} onStatus={onStatus} onSaved={onSaved} />;
@@ -101,6 +103,127 @@ function RowList<T extends { id: string }>({
       <Btn className="mt-2" onClick={onNew}>
         <Plus size={13} aria-hidden="true" />
         New
+      </Btn>
+    </div>
+  );
+}
+
+/* ------------------------------- home page -------------------------------- */
+
+function HomeEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
+  const { pending, run } = useRun(onStatus, onSaved);
+  const existing = rows.find((r) => r.key === HOME_SETTING_KEY) ?? null;
+  const [form, setForm] = useState<HomeContent>(() => parseHomeContent(existing?.value));
+
+  const set = <S extends keyof HomeContent, K extends keyof HomeContent[S]>(s: S, k: K, v: HomeContent[S][K]) =>
+    setForm((f) => ({ ...f, [s]: { ...f[s], [k]: v } }));
+
+  const text = <S extends keyof HomeContent>(s: S, k: keyof HomeContent[S] & string, label: string, hint?: string) => (
+    <Field label={label} hint={hint}>
+      <input
+        value={String(form[s][k] as unknown as string)}
+        onChange={(e) => set(s, k, e.target.value as HomeContent[S][typeof k])}
+        className={inputCls}
+      />
+    </Field>
+  );
+
+  const heading = (t: string) => <p className="meta-mono border-t border-[#E2E8F0] pt-4 text-ink/60">{t}</p>;
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-ink/60">
+        Edits the Main Hub home page. Empty fields fall back to the built-in text. Links must start with / or https://.
+        Flagship event and secretariat members come from Events and the Secretariat list.
+      </p>
+
+      <p className="meta-mono text-ink/60">Hero</p>
+      {text("hero", "eyebrow", "Eyebrow")}
+      {text("hero", "line1", "Headline line 1 (white)")}
+      {text("hero", "line2", "Headline line 2 (blue)")}
+      {text("hero", "line3", "Headline line 3 (green)")}
+      <Field label="Intro paragraph">
+        <textarea
+          value={form.hero.body}
+          onChange={(e) => set("hero", "body", e.target.value)}
+          rows={4}
+          className={inputCls}
+        />
+      </Field>
+      <div className="grid grid-cols-2 gap-2">
+        {text("hero", "primary_label", "Primary button")}
+        {text("hero", "primary_href", "Primary link")}
+        {text("hero", "secondary_label", "Secondary button")}
+        {text("hero", "secondary_href", "Secondary link")}
+      </div>
+
+      {heading("Flagship band")}
+      {text("flagship", "cta_label", "Button label")}
+      <Field label="Text when no upcoming flagship" hint="Shown when no published MUN is upcoming.">
+        <textarea
+          value={form.flagship.empty_text}
+          onChange={(e) => set("flagship", "empty_text", e.target.value)}
+          rows={3}
+          className={inputCls}
+        />
+      </Field>
+
+      {heading("Secretariat band")}
+      {text("secretariat", "eyebrow", "Eyebrow", "Update the term here each year.")}
+      {text("secretariat", "heading", "Heading")}
+      {text("secretariat", "button_label", "Button label")}
+      <Field
+        label="Members shown"
+        hint="Published executive members with no event, in the Order set in the Secretariat list."
+      >
+        <input
+          type="number"
+          min={1}
+          max={12}
+          value={form.secretariat.limit}
+          onChange={(e) => set("secretariat", "limit", Number(e.target.value))}
+          className={inputCls}
+        />
+      </Field>
+
+      {heading("Campus band")}
+      {text("campus", "eyebrow", "Eyebrow")}
+      {text("campus", "heading", "Heading")}
+      <Field label="Address">
+        <textarea
+          value={form.campus.address}
+          onChange={(e) => set("campus", "address", e.target.value)}
+          rows={2}
+          className={inputCls}
+        />
+      </Field>
+      <div className="grid grid-cols-2 gap-2">
+        {text("campus", "transit_label", "Transit label")}
+        {text("campus", "transit_value", "Transit text")}
+        {text("campus", "maps_button_label", "Maps button")}
+        {text("campus", "maps_url", "Maps link")}
+      </div>
+      {text("campus", "map_embed_url", "Map embed URL", "From the map provider's Share > Embed option (https only).")}
+
+      <Btn
+        variant="primary"
+        disabled={pending}
+        onClick={() =>
+          run(
+            () =>
+              saveSetting({
+                id: existing?.id,
+                key: HOME_SETTING_KEY,
+                valueJson: JSON.stringify(form),
+                description: "Main Hub home page copy",
+                is_public: true,
+              }),
+            "Home page saved.",
+          )
+        }
+      >
+        <Save size={13} aria-hidden="true" />
+        Save home page
       </Btn>
     </div>
   );
