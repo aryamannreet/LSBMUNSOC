@@ -3,8 +3,8 @@ import type { ButtonHTMLAttributes } from "react";
 type Variant = "primary" | "secondary" | "ghost";
 
 const VARIANT: Record<Variant, string> = {
-  primary: "border-primary bg-primary text-white hover:opacity-90",
-  secondary: "border-hairline bg-white text-ink hover:border-primary",
+  primary: "border-primary bg-primary text-on-primary hover:opacity-90",
+  secondary: "border-hairline bg-card text-ink hover:border-primary",
   ghost: "border-transparent bg-transparent text-ink/70 hover:text-ink",
 };
 
@@ -24,4 +24,4 @@ export function Btn({
 }
 
 export const inputClass =
-  "w-full border border-hairline bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none";
+  "w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none";

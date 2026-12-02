@@ -117,8 +117,10 @@ export async function NavbarServer() {
   // Apply the editable menu settings: order, visibility, labels, links, and
   // custom sublinks (empty custom sublinks keep the automatic ones).
   const modules: NavModule[] = navConfig.modules.flatMap((cfg) => {
-    const auto = autoModules.find((m) => m.id === cfg.id);
-    if (!auto || !cfg.visible) return [];
+    const auto =
+      autoModules.find((m) => m.id === cfg.id) ??
+      ({ id: cfg.id, label: cfg.label, href: cfg.href, sublinks: [], icon: "custom" } as NavModule);
+    if (!cfg.visible) return [];
     return [
       {
         ...auto,

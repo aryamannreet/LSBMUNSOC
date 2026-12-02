@@ -38,7 +38,7 @@ interface Props {
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <div className="border-hairline bg-white px-4 py-3">
+    <div className="border-hairline bg-card px-4 py-3">
       <p className="meta-mono text-ink/60">{label}</p>
       <p className="mt-1 font-mono text-2xl tabular-nums text-primary">{value}</p>
       {hint && <p className="meta-mono mt-1 text-ink/50">{hint}</p>}
@@ -250,7 +250,7 @@ export function AgendaQuorumBar({
             {portfolios.map((p) => (
               <li
                 key={p.name}
-                className="flex flex-wrap items-center justify-between gap-2 border-hairline bg-white px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 border-hairline bg-card px-3 py-2"
               >
                 <span className="text-sm font-medium">{p.name}</span>
                 <div role="group" aria-label={`Attendance for ${p.name}`} className="flex">
@@ -264,8 +264,8 @@ export function AgendaQuorumBar({
                         onClick={() => onAttendance(p.name, on ? undefined : a.value)}
                         className={`meta-mono -ml-px border px-2 py-2 first:ml-0 ${
                           on
-                            ? "border-primary bg-primary text-white"
-                            : "border-hairline bg-white text-ink/70 hover:border-primary"
+                            ? "border-primary bg-primary text-on-primary"
+                            : "border-hairline bg-card text-ink/70 hover:border-primary"
                         }`}
                       >
                         {a.label}

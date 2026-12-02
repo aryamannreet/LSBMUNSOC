@@ -17,6 +17,8 @@
   --color-ink: var(--theme-text);
   --color-hairline: var(--theme-border);
   --color-card: var(--theme-card);
+  --color-danger: var(--admin-danger, #b42318);
+  --color-on-primary: var(--admin-on-primary, #ffffff);
   --font-sans: var(--font-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-mono), "IBM Plex Mono", monospace;
 
@@ -99,4 +101,27 @@ h4 {
 *::before,
 *::after {
   box-shadow: none;
+}
+
+/*
+ * Admin theme: the same navy canvas, hairline blue borders, light-blue primary
+ * and leaf-green accent as the Main Hub home page. Scoped to the admin shell so
+ * public pages and event themes are unaffected.
+ */
+.admin-theme {
+  --theme-bg: #092c52;
+  --theme-text: #e8f1fa;
+  --theme-border: #255a91;
+  --theme-card: #072240;
+  --theme-primary: #5da8f0;
+  --theme-accent: #88c64b;
+  --admin-danger: #f2958b;
+  --admin-on-primary: #072240;
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  color-scheme: dark;
+}
+.admin-theme ::selection {
+  background: #689f38;
+  color: #072240;
 }

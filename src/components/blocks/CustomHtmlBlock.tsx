@@ -1,4 +1,4 @@
-import DOMPurify from "dompurify";
+import DOMPurify from "isomorphic-dompurify";
 import type { CustomHtmlCssBlock } from "@/types/database";
 import { BlockSection } from "./shared";
 

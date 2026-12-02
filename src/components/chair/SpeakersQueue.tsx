@@ -72,8 +72,8 @@ export function SpeakersQueue({
             onClick={() => onModeChange(v)}
             className={`meta-mono -ml-px border px-3 py-2 first:ml-0 ${
               mode === v
-                ? "border-primary bg-primary text-white"
-                : "border-hairline bg-white text-ink/70 hover:border-primary"
+                ? "border-primary bg-primary text-on-primary"
+                : "border-hairline bg-card text-ink/70 hover:border-primary"
             }`}
           >
             {label}
@@ -114,7 +114,7 @@ export function SpeakersQueue({
       {queue.length === 0 ? (
         <p className="mt-4 text-sm text-ink/60">The queue is empty.</p>
       ) : (
-        <ol className="mt-4 divide-y divide-hairline border-hairline bg-white">
+        <ol className="mt-4 divide-y divide-hairline border-hairline bg-card">
           {queue.map((name, i) => (
             <li key={`${name}-${i}`} className="flex flex-wrap items-center gap-3 px-3 py-2">
               <span className="meta-mono w-6 text-ink/50">{i + 1}</span>

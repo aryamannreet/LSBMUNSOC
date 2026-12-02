@@ -54,7 +54,7 @@ export function AdminLoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1.5 w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary"
+              className="mt-1.5 w-full border border-hairline bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary"
             />
           </div>
 
@@ -70,12 +70,12 @@ export function AdminLoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="mt-1.5 w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary"
+              className="mt-1.5 w-full border border-hairline bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary"
             />
           </div>
 
           {error && (
-            <p className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+            <p className="border border-danger bg-canvas px-3 py-2 text-xs text-danger" role="alert">
               {error}
             </p>
           )}
@@ -83,7 +83,7 @@ export function AdminLoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="w-full bg-primary px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-on-primary transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>

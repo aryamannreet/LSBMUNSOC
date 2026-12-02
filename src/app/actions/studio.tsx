@@ -1,6 +1,6 @@
 "use server";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { revalidatePath } from "next/cache";
 import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -75,13 +75,24 @@ export async function renderPreview(input: {
     .maybeSingle();
   if (!event) return fail("Event not found.");
 
+  // The admin shell is dark; reset the palette so the preview shows the public page as visitors see it.
+  const publicPalette = {
+    "--theme-card": "#ffffff",
+    "--theme-border": "#e2e8f0",
+    "--theme-primary": "#1565b4",
+    "--theme-accent": "#689f38",
+    "--theme-bg": "#f9f8f6",
+    "--theme-text": "#0f172a",
+  } as CSSProperties;
   const node = (
-    <ThemeProvider theme={mergeTheme(event.theme as ThemeTokens, sanitizeThemeOverride(input.themeOverride))}>
-      <BlockRenderer
-        blocks={blocks}
-        context={{ eventId: event.id, eventSlug: event.slug, committeeId: input.committeeId }}
-      />
-    </ThemeProvider>
+    <div style={publicPalette}>
+      <ThemeProvider theme={mergeTheme(event.theme as ThemeTokens, sanitizeThemeOverride(input.themeOverride))}>
+        <BlockRenderer
+          blocks={blocks}
+          context={{ eventId: event.id, eventSlug: event.slug, committeeId: input.committeeId }}
+        />
+      </ThemeProvider>
+    </div>
   );
   return { ok: true, node };
 }
@@ -250,22 +261,78 @@ export async function createPage(input: {
   return { ok: true, page: page as EventPage };
 }
 
+/** True when the delete really removed a row (RLS can silently match zero rows). */
+type Deleted = { data: { id: string }[] | null; error: { message: string } | null };
+const removed = (res: Deleted) => !res.error && (res.data?.length ?? 0) > 0;
+
+function revalidateAll(eventSlug?: string) {
+  if (eventSlug) revalidateEvent(eventSlug);
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+}
+
+/** Deletes one page. A committee page takes its committee with it, so nothing is left behind. */
 export async function deletePage(pageId: string): Promise<ActionResult> {
   const s = await staff();
   if (!s) return fail("Sign in required.");
   const { data: page } = await s.supabase
     .from("event_pages")
-    .select("id, event_id, kind")
+    .select("id, event_id, kind, committee_id")
     .eq("id", pageId)
     .maybeSingle();
   if (!page) return fail("Page not found.");
   if (!canEditEvent(s.ctx, page.event_id)) return fail(NOT_ALLOWED);
 
-  const { error } = await s.supabase.from("event_pages").delete().eq("id", page.id);
-  if (error) return fail(error.message);
+  const res = await s.supabase.from("event_pages").delete().eq("id", page.id).select("id");
+  if (!removed(res)) return fail(res.error?.message ?? NOT_ALLOWED);
+
+  // Committee pages: remove the committee too (cascades its sessions and crisis updates).
+  if (page.kind === "committee" && page.committee_id) {
+    const c = await s.supabase.from("committee_portfolios").delete().eq("id", page.committee_id).select("id");
+    if (c.error) return fail(c.error.message);
+  }
+
   const { data: event } = await s.supabase.from("events").select("slug").eq("id", page.event_id).maybeSingle();
-  if (event) revalidateEvent(event.slug);
-  revalidatePath("/", "layout");
+  revalidateAll(event?.slug);
+  return { ok: true };
+}
+
+/** Deletes a committee together with every page that points at it. */
+export async function deleteCommittee(committeeId: string): Promise<ActionResult> {
+  const s = await staff();
+  if (!s) return fail("Sign in required.");
+  const { data: committee } = await s.supabase
+    .from("committee_portfolios")
+    .select("id, event_id")
+    .eq("id", committeeId)
+    .maybeSingle();
+  if (!committee) return fail("Committee not found.");
+  if (!canEditEvent(s.ctx, committee.event_id)) return fail(NOT_ALLOWED);
+
+  // event_pages.committee_id is ON DELETE SET NULL, so pages must be removed explicitly.
+  const pages = await s.supabase.from("event_pages").delete().eq("committee_id", committee.id);
+  if (pages.error) return fail(pages.error.message);
+  const res = await s.supabase.from("committee_portfolios").delete().eq("id", committee.id).select("id");
+  if (!removed(res)) return fail(res.error?.message ?? NOT_ALLOWED);
+
+  const { data: event } = await s.supabase.from("events").select("slug").eq("id", committee.event_id).maybeSingle();
+  revalidateAll(event?.slug);
+  return { ok: true };
+}
+
+/** Deletes a whole conference: its pages, committees, applications, press and live data all cascade. Super admins only. */
+export async function deleteEvent(eventId: string): Promise<ActionResult> {
+  const s = await staff();
+  if (!s) return fail("Sign in required.");
+  if (!s.ctx.isSuperAdmin) return fail("Only super admins can delete an event.");
+  const { data: event } = await s.supabase.from("events").select("id, slug").eq("id", eventId).maybeSingle();
+  if (!event) return fail("Event not found.");
+
+  const res = await s.supabase.from("events").delete().eq("id", event.id).select("id");
+  if (!removed(res)) return fail(res.error?.message ?? NOT_ALLOWED);
+
+  revalidateAll(event.slug);
+  revalidatePath("/sitemap.xml");
   return { ok: true };
 }
 
@@ -671,8 +738,8 @@ export async function saveSecretariat(input: {
 export async function deleteSecretariat(id: string): Promise<ActionResult> {
   const s = await superAdmin();
   if (!s) return fail(NOT_ALLOWED);
-  const { error } = await s.supabase.from("secretariat").delete().eq("id", id);
-  if (error) return fail(error.message);
+  const res = await s.supabase.from("secretariat").delete().eq("id", id).select("id");
+  if (!removed(res)) return fail(res.error?.message ?? NOT_ALLOWED);
   revalidateGlobal();
   return { ok: true };
 }
@@ -711,8 +778,17 @@ export async function saveResource(input: {
 export async function deleteResource(id: string): Promise<ActionResult> {
   const s = await superAdmin();
   if (!s) return fail(NOT_ALLOWED);
-  const { error } = await s.supabase.from("resources").delete().eq("id", id);
-  if (error) return fail(error.message);
+  const res = await s.supabase.from("resources").delete().eq("id", id).select("id");
+  if (!removed(res)) return fail(res.error?.message ?? NOT_ALLOWED);
+  revalidateGlobal();
+  return { ok: true };
+}
+
+export async function deleteSetting(id: string): Promise<ActionResult> {
+  const s = await superAdmin();
+  if (!s) return fail(NOT_ALLOWED);
+  const res = await s.supabase.from("society_settings").delete().eq("id", id).select("id");
+  if (!removed(res)) return fail(res.error?.message ?? NOT_ALLOWED);
   revalidateGlobal();
   return { ok: true };
 }

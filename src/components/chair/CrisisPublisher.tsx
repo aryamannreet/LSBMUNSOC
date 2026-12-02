@@ -92,8 +92,8 @@ export function CrisisPublisher({ committeeId, userId, initial }: Props) {
                 key={k}
                 className={`meta-mono -ml-px cursor-pointer border px-3 py-2 first:ml-0 has-focus-visible:outline-2 ${
                   kind === k
-                    ? "border-primary bg-primary text-white"
-                    : "border-hairline bg-white text-ink/70 hover:border-primary"
+                    ? "border-primary bg-primary text-on-primary"
+                    : "border-hairline bg-card text-ink/70 hover:border-primary"
                 }`}
               >
                 <input
@@ -153,7 +153,7 @@ export function CrisisPublisher({ committeeId, userId, initial }: Props) {
         {updates.length === 0 ? (
           <p className="mt-3 text-sm text-ink/60">Nothing published yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-hairline border-hairline bg-white">
+          <ul className="mt-3 divide-y divide-hairline border-hairline bg-card">
             {updates.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">

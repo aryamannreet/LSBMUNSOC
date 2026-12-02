@@ -1,17 +1,21 @@
 /**
  * Editable main-menu settings. Stored as one public row in `society_settings`
  * (key = NAV_SETTING_KEY) and edited from Studio > Global Society > Menu.
- * Falls back to DEFAULT_NAV for anything missing, so the row is optional.
+ * Falls back to DEFAULT_NAV when no row exists.
  *
- * The four menu columns are fixed (they carry their own icons); the editor can
- * rename, relink, hide and reorder them, and override their sublinks. A column
- * with no custom sublinks keeps its automatic, data-driven sublinks.
+ * Once the menu has been saved, the stored list is the whole menu: columns can
+ * be renamed, relinked, hidden, reordered, deleted, and new ones added. The four
+ * built-in columns keep their icons and automatic, data-driven sublinks when
+ * they have no custom sublinks; added columns use a generic icon.
  */
 import { safeHref } from "@/lib/home-content";
 
 export const NAV_SETTING_KEY = "site_nav";
 export const NAV_MODULE_IDS = ["conferences", "resources", "secretariat", "contact"] as const;
-export type NavModuleId = (typeof NAV_MODULE_IDS)[number];
+/** Built-in ids are fixed; added columns get a `custom-` id. */
+export type NavModuleId = string;
+export const MAX_NAV_MODULES = 8;
+export const isBuiltInNavId = (id: string) => (NAV_MODULE_IDS as readonly string[]).includes(id);
 export const MAX_NAV_SUBLINKS = 3;
 
 export interface NavLinkConfig {
@@ -52,28 +56,35 @@ const obj = (v: unknown): Record<string, unknown> =>
 /** Merge a stored JSON value over the defaults; order follows the stored array. */
 export function parseNavConfig(raw: unknown): NavConfig {
   const root = obj(raw);
-  const stored = Array.isArray(root.modules) ? root.modules.map(obj) : [];
-  const seen = new Set<NavModuleId>();
-  const modules: NavModuleConfig[] = [];
+  if (!Array.isArray(root.modules)) {
+    return {
+      modules: DEFAULT_NAV.modules.map((m) => ({ ...m })),
+      register_label: text(root.register_label, DEFAULT_NAV.register_label),
+    };
+  }
 
-  for (const m of stored) {
-    const def = DEFAULT_NAV.modules.find((d) => d.id === m.id);
-    if (!def || seen.has(def.id)) continue;
-    seen.add(def.id);
+  const seen = new Set<string>();
+  const modules: NavModuleConfig[] = [];
+  for (const m of root.modules.map(obj)) {
+    const id = typeof m.id === "string" ? m.id : "";
+    if (seen.has(id)) continue;
+    const def = DEFAULT_NAV.modules.find((d) => d.id === id);
+    const custom = !def && /^custom-[a-z0-9-]{1,40}$/.test(id);
+    if (!def && !custom) continue;
+    seen.add(id);
     const sublinks = (Array.isArray(m.sublinks) ? m.sublinks.map(obj) : [])
       .map((s) => ({ label: text(s.label, ""), href: safeHref(s.href, "") }))
       .filter((s) => s.label && s.href)
       .slice(0, MAX_NAV_SUBLINKS);
     modules.push({
-      id: def.id,
-      label: text(m.label, def.label),
-      href: safeHref(m.href, def.href),
+      id,
+      label: text(m.label, def?.label ?? "link"),
+      href: safeHref(m.href, def?.href ?? "/"),
       visible: m.visible !== false,
       sublinks,
     });
+    if (modules.length >= MAX_NAV_MODULES) break;
   }
-  // Any column missing from the stored value keeps its default, at the end.
-  for (const def of DEFAULT_NAV.modules) if (!seen.has(def.id)) modules.push({ ...def });
 
   return { modules, register_label: text(root.register_label, DEFAULT_NAV.register_label) };
 }

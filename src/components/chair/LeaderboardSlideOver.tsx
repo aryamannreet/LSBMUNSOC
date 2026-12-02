@@ -134,7 +134,7 @@ export function LeaderboardSlideOver({ open, onClose, committeeId, committeeName
             exit={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
             transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
           >
-            <header className="flex items-start justify-between gap-3 border-b-hairline bg-white px-5 py-4">
+            <header className="flex items-start justify-between gap-3 border-b-hairline bg-card px-5 py-4">
               <div>
                 <p className="meta-mono text-ink/60">{committeeName}</p>
                 <h2 className="font-serif text-2xl font-bold text-primary">Speaker history</h2>
@@ -151,7 +151,7 @@ export function LeaderboardSlideOver({ open, onClose, committeeId, committeeName
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {error && (
-                <p role="alert" className="mb-3 border-hairline bg-white p-3 text-sm text-ink">
+                <p role="alert" className="mb-3 border-hairline bg-card p-3 text-sm text-ink">
                   {error}
                 </p>
               )}
@@ -162,7 +162,7 @@ export function LeaderboardSlideOver({ open, onClose, committeeId, committeeName
               ) : (
                 <>
                   <h3 className="meta-mono mb-2 text-ink/60">Participation leaderboard</h3>
-                  <table className="w-full border-hairline bg-white text-left text-sm">
+                  <table className="w-full border-hairline bg-card text-left text-sm">
                     <thead>
                       <tr className="meta-mono border-b-hairline text-ink/60">
                         <th scope="col" className="px-3 py-2 font-normal">#</th>
@@ -184,7 +184,7 @@ export function LeaderboardSlideOver({ open, onClose, committeeId, committeeName
                   </table>
 
                   <h3 className="meta-mono mb-2 mt-6 text-ink/60">Recent speeches</h3>
-                  <ul className="divide-y divide-hairline border-hairline bg-white">
+                  <ul className="divide-y divide-hairline border-hairline bg-card">
                     {logs.slice(0, 50).map((l) => {
                       const y = decodeYield(l.notes);
                       return (

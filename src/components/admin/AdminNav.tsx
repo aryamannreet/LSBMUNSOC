@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   Gavel,
+  Images,
   LayoutDashboard,
   Menu,
   Newspaper,
@@ -22,7 +23,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export interface NavItem {
   href: string;
   label: string;
-  icon: "overview" | "studio" | "press" | "chair" | "crisis" | "applications";
+  icon: "overview" | "studio" | "press" | "chair" | "crisis" | "applications" | "media";
 }
 export interface NavSection {
   label: string;
@@ -36,6 +37,7 @@ const ICONS: Record<NavItem["icon"], LucideIcon> = {
   chair: Gavel,
   crisis: Radio,
   applications: Users,
+  media: Images,
 };
 
 function isActive(pathname: string, href: string) {
@@ -102,16 +104,16 @@ export function AdminNav({
   const brand = (
     <Link href="/admin" className="block px-3">
       <span className="meta-mono block text-ink/50">Legacy MUN Society</span>
-      <span className="mt-1 block font-serif text-xl font-bold text-primary">Admin</span>
+      <span className="mt-1 block font-serif text-xl font-normal uppercase text-ink">Admin</span>
       <span className="mt-2 block h-0.5 w-8 bg-accent" />
     </Link>
   );
 
   const footer = (
-    <div className="space-y-3 border-t border-[#E2E8F0] px-3 pt-4">
+    <div className="space-y-3 border-t border-[color:var(--theme-border)] px-3 pt-4">
       <ul className="flex flex-wrap gap-1.5" aria-label="Your roles">
         {roleLabels.map((r) => (
-          <li key={r} className="meta-mono border border-[#E2E8F0] bg-[#F9F8F6] px-2 py-1 text-ink/65">
+          <li key={r} className="meta-mono border border-[color:var(--theme-border)] bg-canvas px-2 py-1 text-ink/65">
             {r}
           </li>
         ))}
@@ -129,7 +131,7 @@ export function AdminNav({
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r border-[#E2E8F0] bg-white py-6 lg:flex">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r border-[color:var(--theme-border)] bg-card py-6 lg:flex">
           {brand}
           <div className="flex-1">
             <NavList sections={sections} />
@@ -138,7 +140,7 @@ export function AdminNav({
         </aside>
 
         {/* Mobile top bar */}
-        <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-2.5 lg:hidden">
+        <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[color:var(--theme-border)] bg-card px-4 py-2.5 lg:hidden">
           <Link href="/admin" className="font-serif text-lg font-bold text-primary">
             Admin
           </Link>
@@ -147,7 +149,7 @@ export function AdminNav({
             aria-label="Open menu"
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className="inline-flex h-9 w-9 items-center justify-center border border-[#E2E8F0] text-ink/80"
+            className="inline-flex h-9 w-9 items-center justify-center border border-[color:var(--theme-border)] text-ink/80"
           >
             <Menu size={17} />
           </button>
@@ -166,7 +168,7 @@ export function AdminNav({
               <button
                 type="button"
                 aria-label="Close menu"
-                className="absolute inset-0 bg-[#0F172A]/40"
+                className="absolute inset-0 bg-black/60"
                 onClick={() => setOpen(false)}
               />
               <motion.div
@@ -174,7 +176,7 @@ export function AdminNav({
                 animate={{ x: 0 }}
                 exit={{ x: -24 }}
                 transition={{ duration: 0.25, ease: EASE }}
-                className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col gap-8 overflow-y-auto border-r border-[#E2E8F0] bg-white py-6"
+                className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col gap-8 overflow-y-auto border-r border-[color:var(--theme-border)] bg-card py-6"
               >
                 <div className="flex items-start justify-between pr-3">
                   {brand}

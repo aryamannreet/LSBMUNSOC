@@ -13,7 +13,7 @@ export type NavModule = {
   label: string;
   href: string;
   sublinks: { label: string; href: string }[];
-  icon: "conferences" | "resources" | "secretariat" | "contact";
+  icon: "conferences" | "resources" | "secretariat" | "contact" | "custom";
 };
 
 const DEFAULT_MODULES: NavModule[] = [
@@ -77,6 +77,14 @@ function ModuleIcon({ type, active }: { type: NavModule["icon"]; active: boolean
       <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
         <polygon points="14,3 24,9 24,19 14,25 4,19 4,9" stroke={stroke} strokeWidth="1.35" />
         <circle cx="14" cy="14" r="4" stroke="#689F38" strokeWidth="1.35" />
+      </svg>
+    );
+  }
+  if (type === "custom") {
+    return (
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <polygon points="14,4 24,14 14,24 4,14" stroke={stroke} strokeWidth="1.35" />
+        <circle cx="14" cy="14" r="2.5" stroke="#689F38" strokeWidth="1.35" />
       </svg>
     );
   }

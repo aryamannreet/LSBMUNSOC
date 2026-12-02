@@ -19,6 +19,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
   const sections: NavSection[] = [{ label: "Workspace", items: [{ href: "/admin", label: "Overview", icon: "overview" }] }];
   if (nav.isStudio) {
     sections[0].items.push({ href: "/admin/studio", label: "Studio", icon: "studio" });
+    sections[0].items.push({ href: "/admin/media", label: "Media", icon: "media" });
   }
 
   const ops: NavSection["items"] = [];

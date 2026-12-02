@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import {
   deleteResource,
   deleteSecretariat,
+  deleteSetting,
   saveResource,
   saveSecretariat,
   saveSetting,
@@ -15,7 +16,9 @@ import type { Resource, ResourceCategory, Secretariat, SocietySetting } from "@/
 import { HOME_SETTING_KEY, parseHomeContent, type HomeContent } from "@/lib/home-content";
 import {
   DEFAULT_NAV,
+  MAX_NAV_MODULES,
   MAX_NAV_SUBLINKS,
+  isBuiltInNavId,
   NAV_SETTING_KEY,
   parseNavConfig,
   type NavConfig,
@@ -91,15 +94,15 @@ function RowList<T extends { id: string }>({
 }) {
   return (
     <div className="mb-4">
-      <ul className="max-h-48 overflow-y-auto border border-[#E2E8F0] bg-white">
+      <ul className="max-h-48 overflow-y-auto border border-[color:var(--theme-border)] bg-card">
         {rows.map((row) => (
           <li key={row.id}>
             <button
               type="button"
               onClick={() => onSelect(row)}
               aria-current={row.id === selectedId}
-              className={`block w-full truncate border-b border-[#E2E8F0] px-3 py-2 text-left text-sm last:border-b-0 ${
-                row.id === selectedId ? "bg-primary/5 font-semibold text-primary" : "text-ink hover:bg-[#F9F8F6]"
+              className={`block w-full truncate border-b border-[color:var(--theme-border)] px-3 py-2 text-left text-sm last:border-b-0 ${
+                row.id === selectedId ? "bg-primary/5 font-semibold text-primary" : "text-ink hover:bg-primary/10"
               }`}
             >
               {label(row)}
@@ -136,7 +139,7 @@ function HomeEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
     </Field>
   );
 
-  const heading = (t: string) => <p className="meta-mono border-t border-[#E2E8F0] pt-4 text-ink/60">{t}</p>;
+  const heading = (t: string) => <p className="meta-mono border-t border-[color:var(--theme-border)] pt-4 text-ink/60">{t}</p>;
 
   return (
     <div className="space-y-3">
@@ -233,6 +236,22 @@ function HomeEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
         <Save size={13} aria-hidden="true" />
         Save home page
       </Btn>
+      {existing && (
+        <Btn
+          variant="danger"
+          disabled={pending}
+          className="ml-2"
+          onClick={() => {
+            if (!window.confirm("Delete the saved home page text and go back to the built-in defaults?")) return;
+            run(() => deleteSetting(existing.id), "Home page text deleted. Defaults restored.", () =>
+              setForm(parseHomeContent(undefined)),
+            );
+          }}
+        >
+          <Trash2 size={13} aria-hidden="true" />
+          Delete saved copy
+        </Btn>
+      )}
     </div>
   );
 }
@@ -263,15 +282,28 @@ function MenuEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
       </p>
 
       {form.modules.map((m, i) => (
-        <div key={m.id} className="space-y-2 border border-[#E2E8F0] bg-white p-3">
+        <div key={m.id} className="space-y-2 border border-[color:var(--theme-border)] bg-card p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="meta-mono text-ink/60">Column {i + 1} · {m.id}</p>
+            <p className="meta-mono text-ink/60">
+              Column {i + 1} · {isBuiltInNavId(m.id) ? m.id : "custom"}
+            </p>
             <div className="flex items-center gap-1">
               <Btn aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
                 <ArrowUp size={12} aria-hidden="true" />
               </Btn>
               <Btn aria-label="Move down" disabled={i === form.modules.length - 1} onClick={() => move(i, 1)}>
                 <ArrowDown size={12} aria-hidden="true" />
+              </Btn>
+              <Btn
+                variant="danger"
+                aria-label="Delete column"
+                onClick={() => {
+                  if (window.confirm(`Remove the "${m.label}" column from the menu?`)) {
+                    setForm((f) => ({ ...f, modules: f.modules.filter((_, j) => j !== i) }));
+                  }
+                }}
+              >
+                <Trash2 size={12} aria-hidden="true" />
               </Btn>
             </div>
           </div>
@@ -326,6 +358,28 @@ function MenuEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
         </div>
       ))}
 
+      <Btn
+        disabled={form.modules.length >= MAX_NAV_MODULES}
+        onClick={() =>
+          setForm((f) => ({
+            ...f,
+            modules: [
+              ...f.modules,
+              {
+                id: `custom-${Math.random().toString(36).slice(2, 8)}`,
+                label: "new link",
+                href: "/",
+                visible: true,
+                sublinks: [],
+              },
+            ],
+          }))
+        }
+      >
+        <Plus size={12} aria-hidden="true" />
+        Add column ({form.modules.length}/{MAX_NAV_MODULES})
+      </Btn>
+
       <Field label="Register button label">
         <input
           value={form.register_label}
@@ -358,6 +412,21 @@ function MenuEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
         <Btn disabled={pending} onClick={() => setForm(parseNavConfig(DEFAULT_NAV))}>
           Reset to defaults
         </Btn>
+        {existing && (
+          <Btn
+            variant="danger"
+            disabled={pending}
+            onClick={() => {
+              if (!window.confirm("Delete the saved menu and go back to the built-in menu?")) return;
+              run(() => deleteSetting(existing.id), "Saved menu deleted. Defaults restored.", () =>
+                setForm(parseNavConfig(undefined)),
+              );
+            }}
+          >
+            <Trash2 size={13} aria-hidden="true" />
+            Delete saved menu
+          </Btn>
+        )}
       </div>
     </div>
   );
@@ -405,7 +474,7 @@ function Settings({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
             type="checkbox"
             checked={isPublic}
             onChange={(e) => setIsPublic(e.target.checked)}
-            className="accent-[#1565B4]"
+            className="accent-primary"
           />
           Public (readable by visitors)
         </label>
@@ -419,6 +488,21 @@ function Settings({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
           <Save size={13} aria-hidden="true" />
           Save setting
         </Btn>
+        {row && (
+          <Btn
+            variant="danger"
+            disabled={pending}
+            className="ml-2"
+            onClick={() => {
+              if (window.confirm(`Delete the setting "${row.key}"? This cannot be undone.`)) {
+                run(() => deleteSetting(row.id), "Setting deleted.", () => load(null));
+              }
+            }}
+          >
+            <Trash2 size={13} aria-hidden="true" />
+            Delete
+          </Btn>
+        )}
       </div>
     </div>
   );
@@ -506,7 +590,7 @@ function SecretariatEditor({ rows, onStatus, onSaved }: SectionProps<Secretariat
             type="checkbox"
             checked={form.is_published}
             onChange={(e) => set("is_published", e.target.checked)}
-            className="accent-[#1565B4]"
+            className="accent-primary"
           />
           Published
         </label>
@@ -617,7 +701,7 @@ function ResourcesEditor({ rows, onStatus, onSaved }: SectionProps<Resource>) {
             type="checkbox"
             checked={form.is_public}
             onChange={(e) => set("is_public", e.target.checked)}
-            className="accent-[#1565B4]"
+            className="accent-primary"
           />
           Public
         </label>

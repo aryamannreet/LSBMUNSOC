@@ -90,7 +90,7 @@ export function FieldsForm({ fields, value, onChange, ctx }: Props) {
                   type="checkbox"
                   checked={current === true}
                   onChange={(e) => set(f.key, e.target.checked)}
-                  className="accent-[#1565B4]"
+                  className="accent-primary"
                 />
                 {f.label}
               </label>
@@ -173,11 +173,11 @@ export function FieldsForm({ fields, value, onChange, ctx }: Props) {
               set(f.key, next);
             };
             return (
-              <fieldset key={f.key} className="border border-[#E2E8F0] p-3">
+              <fieldset key={f.key} className="border border-[color:var(--theme-border)] p-3">
                 <legend className="meta-mono px-1 text-ink/60">{f.label}</legend>
                 <div className="space-y-3">
                   {items.map((item, i) => (
-                    <div key={i} className="border border-[#E2E8F0] bg-[#F9F8F6] p-3">
+                    <div key={i} className="border border-[color:var(--theme-border)] bg-canvas p-3">
                       <div className="mb-2 flex items-center justify-between">
                         <span className="meta-mono text-ink/60">
                           {f.itemLabel} {i + 1}

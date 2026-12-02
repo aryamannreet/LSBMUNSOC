@@ -23,6 +23,8 @@ import {
   createCommittee,
   createEvent,
   createPage,
+  deleteCommittee,
+  deleteEvent,
   deletePage,
   renderPreview,
   savePage,
@@ -96,7 +98,7 @@ const THEME_FIELDS: { key: "primary_color" | "accent_color" | "bg_color" | "text
   { key: "text_color", label: "Text" },
 ];
 
-export default function StudioWorkspace({ data }: { data: StudioData }) {
+export default function StudioWorkspace({ data: serverData }: { data: StudioData }) {
   const router = useRouter();
   const [saving, startSaving] = useTransition();
   const [busy, startBusy] = useTransition();
@@ -105,6 +107,9 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
   const [saved, setSaved] = useState<Record<string, PageDraft>>({});
   const [created, setCreated] = useState<EventPage[]>([]);
   const [deleted, setDeleted] = useState<string[]>([]);
+  // Ids removed this session: hidden immediately, and gone for good once the server data refreshes.
+  const [goneEvents, setGoneEvents] = useState<string[]>([]);
+  const [goneCommittees, setGoneCommittees] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>("blocks");
   const [blockId, setBlockId] = useState<string | null>(null);
   const [addType, setAddType] = useState<BlockType>("hero_block");
@@ -117,19 +122,32 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
     error: null,
   });
 
+  const data = useMemo<StudioData>(
+    () => ({
+      ...serverData,
+      events: serverData.events.filter((e) => !goneEvents.includes(e.id)),
+      committees: serverData.committees.filter(
+        (c) => !goneCommittees.includes(c.id) && !goneEvents.includes(c.event_id),
+      ),
+    }),
+    [serverData, goneEvents, goneCommittees],
+  );
+
   const pages = useMemo(() => {
     const seen = new Set<string>();
-    return [...data.pages, ...created].filter((p) => {
+    return [...serverData.pages, ...created].filter((p) => {
       if (seen.has(p.id) || deleted.includes(p.id)) return false;
+      if (goneEvents.includes(p.event_id)) return false;
+      if (p.committee_id && goneCommittees.includes(p.committee_id)) return false;
       seen.add(p.id);
       return true;
     });
-  }, [data.pages, created, deleted]);
+  }, [serverData.pages, created, deleted, goneEvents, goneCommittees]);
 
   const [sel, setSel] = useState<Selection | null>(() => {
-    const home = data.pages.find((p) => p.kind === "event_home") ?? data.pages[0];
+    const home = serverData.pages.find((p) => p.kind === "event_home") ?? serverData.pages[0];
     if (home) return { kind: "page", id: home.id };
-    return data.isSuperAdmin ? { kind: "global", section: "home" } : null;
+    return serverData.isSuperAdmin ? { kind: "global", section: "home" } : null;
   });
 
   const baseOf = (p: EventPage) => saved[p.id] ?? toDraft(p);
@@ -248,6 +266,30 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
     });
   }
 
+  function removeEvent(id: string, name: string) {
+    const msg = `Delete the conference "${name}" and EVERYTHING in it: all its pages, committees, applications, allotments, press and live data? This cannot be undone.`;
+    if (!window.confirm(msg)) return;
+    startBusy(async () => {
+      const res = await deleteEvent(id);
+      if (!res.ok) return setStatus(res.error);
+      setGoneEvents((g) => [...g, id]);
+      setStatus(`Deleted "${name}" and everything in it.`);
+      router.refresh();
+    });
+  }
+
+  function removeCommittee(id: string, name: string) {
+    const msg = `Delete the committee "${name}", its page and its live data? This cannot be undone.`;
+    if (!window.confirm(msg)) return;
+    startBusy(async () => {
+      const res = await deleteCommittee(id);
+      if (!res.ok) return setStatus(res.error);
+      setGoneCommittees((g) => [...g, id]);
+      setStatus(`Deleted "${name}".`);
+      router.refresh();
+    });
+  }
+
   function select(next: Selection) {
     setSel(next);
     setBlockId(null);
@@ -326,9 +368,14 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
                 )}
               </div>
               {data.isSuperAdmin && (
-                <IconBtn label={`Clone ${e.name}`} onClick={() => setDialog({ kind: "cloneEvent", eventId: e.id })}>
-                  <Copy size={13} />
-                </IconBtn>
+                <>
+                  <IconBtn label={`Clone ${e.name}`} onClick={() => setDialog({ kind: "cloneEvent", eventId: e.id })}>
+                    <Copy size={13} />
+                  </IconBtn>
+                  <IconBtn label={`Delete ${e.name}`} disabled={busy} onClick={() => removeEvent(e.id, e.name)}>
+                    <Trash2 size={13} />
+                  </IconBtn>
+                </>
               )}
             </div>
           );
@@ -386,6 +433,9 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
                         <Plus size={13} />
                       </IconBtn>
                     )}
+                    <IconBtn label={`Delete ${c.name}`} disabled={busy} onClick={() => removeCommittee(c.id, c.name)}>
+                      <Trash2 size={13} />
+                    </IconBtn>
                   </div>
                 );
               })}
@@ -429,7 +479,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
 
   const center = (
     <section aria-label="Live preview" className="flex min-h-[60vh] min-w-0 flex-col bg-[#F9F8F6]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--theme-border)] bg-card px-3 py-2">
         <div className="min-w-0">
           <p className="meta-mono text-ink/50">
             {sel?.kind === "global" ? "Public site preview" : "Live preview"}
@@ -466,7 +516,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
       </div>
       <div role="status" aria-live="polite">
         {status && (
-          <p className="meta-mono flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-3 py-1.5 text-ink/70">
+          <p className="meta-mono flex items-center justify-between gap-3 border-b border-[color:var(--theme-border)] bg-card px-3 py-1.5 text-ink/70">
             <span className="flex items-center gap-2">
               <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
               {status}
@@ -482,7 +532,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
         {page && draft ? (
           <>
             {preview.error && (
-              <p role="alert" className="m-3 border border-[#B42318] bg-white p-3 text-sm text-[#B42318]">
+              <p role="alert" className="m-3 border border-danger bg-card p-3 text-sm text-danger">
                 Preview failed: {preview.error}
               </p>
             )}
@@ -517,7 +567,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
             key={`${sel.section}-${globalNonce}`}
             title="Public site preview"
             src={GLOBAL_ROUTE[sel.section]}
-            className="h-full min-h-[70vh] w-full border-0 bg-white"
+            className="h-full min-h-[70vh] w-full border-0 bg-card"
           />
         ) : (
           <p className="meta-mono p-10 text-center text-ink/50">Choose a page from the tree.</p>
@@ -527,7 +577,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
   );
 
   const inspector = (
-    <aside aria-label="Inspector" className="min-w-0 overflow-y-auto border-t border-[#E2E8F0] lg:border-l lg:border-t-0">
+    <aside aria-label="Inspector" className="min-w-0 overflow-y-auto border-t border-[color:var(--theme-border)] lg:border-l lg:border-t-0">
       {sel?.kind === "global" ? (
         <div className="p-3">
           <p className="meta-mono mb-3 text-ink/60">Global · {sel.section}</p>
@@ -540,7 +590,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
         </div>
       ) : page && draft && event ? (
         <>
-          <div role="tablist" aria-label="Inspector sections" className="sticky top-0 z-10 flex border-b border-[#E2E8F0] bg-white">
+          <div role="tablist" aria-label="Inspector sections" className="sticky top-0 z-10 flex border-b border-[color:var(--theme-border)] bg-card">
             {(["blocks", "block", "theme", "page"] as const).map((t) => (
               <button
                 key={t}
@@ -576,8 +626,8 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
                       return (
                         <li
                           key={b.id}
-                          className={`flex items-center gap-1 border bg-white pl-2 ${
-                            b.id === blockId ? "border-primary" : "border-[#E2E8F0]"
+                          className={`flex items-center gap-1 border bg-card pl-2 ${
+                            b.id === blockId ? "border-primary" : "border-[color:var(--theme-border)]"
                           }`}
                         >
                           <button
@@ -716,11 +766,11 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
                       value={draft.slug}
                       disabled={page.kind !== "custom"}
                       onChange={(e) => patch({ slug: e.target.value })}
-                      className={`${inputCls} disabled:bg-[#F9F8F6] disabled:text-ink/50`}
+                      className={`${inputCls} disabled:bg-canvas disabled:text-ink/50`}
                     />
                   </Field>
                   {page.kind === "custom" && draft.slug !== "" && !SLUG_PATTERN.test(draft.slug) && (
-                    <p role="alert" className="text-xs text-[#B42318]">
+                    <p role="alert" className="text-xs text-danger">
                       Use lowercase letters, numbers and single hyphens.
                     </p>
                   )}
@@ -729,7 +779,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
                       type="checkbox"
                       checked={draft.is_published}
                       onChange={(e) => patch({ is_published: e.target.checked })}
-                      className="accent-[#1565B4]"
+                      className="accent-primary"
                     />
                     Published
                   </label>
@@ -738,32 +788,50 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
                       This event is a draft, so no page is public until the event is published.
                     </p>
                   )}
-                  <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-3">
+                  <div className="flex flex-wrap gap-2 border-t border-[color:var(--theme-border)] pt-3">
                     {page.kind === "committee" && committee && (
                       <Btn onClick={() => setDialog({ kind: "cloneCommittee", committeeId: committee.id })}>
                         <Copy size={13} aria-hidden="true" />
                         Clone committee
                       </Btn>
                     )}
-                    <Btn
-                      variant="danger"
-                      disabled={busy}
-                      onClick={() => {
-                        if (!window.confirm(`Delete "${draft.title}"? This cannot be undone.`)) return;
-                        const id = page.id;
-                        startBusy(async () => {
-                          const res = await deletePage(id);
-                          if (!res.ok) return setStatus(res.error);
-                          setDeleted((d) => [...d, id]);
-                          setSel(null);
-                          setStatus("Page deleted.");
-                          router.refresh();
-                        });
-                      }}
-                    >
-                      <Trash2 size={13} aria-hidden="true" />
-                      Delete page
-                    </Btn>
+                    {page.kind === "event_home" ? (
+                      <Btn
+                        variant="danger"
+                        disabled={busy || !data.isSuperAdmin}
+                        title={data.isSuperAdmin ? undefined : "Only super admins can delete a conference."}
+                        onClick={() => removeEvent(event.id, event.name)}
+                      >
+                        <Trash2 size={13} aria-hidden="true" />
+                        Delete conference
+                      </Btn>
+                    ) : page.kind === "committee" && committee ? (
+                      <Btn variant="danger" disabled={busy} onClick={() => removeCommittee(committee.id, committee.name)}>
+                        <Trash2 size={13} aria-hidden="true" />
+                        Delete committee
+                      </Btn>
+                    ) : (
+                      <Btn
+                        variant="danger"
+                        disabled={busy}
+                        onClick={() => {
+                          if (!window.confirm(`Delete "${draft.title}"? This cannot be undone.`)) return;
+                          const id = page.id;
+                          startBusy(async () => {
+                            const res = await deletePage(id);
+                            if (!res.ok) return setStatus(res.error);
+                            setDeleted((d) => [...d, id]);
+                            if (page.committee_id) setGoneCommittees((g) => [...g, page.committee_id as string]);
+                            setSel(null);
+                            setStatus("Page deleted.");
+                            router.refresh();
+                          });
+                        }}
+                      >
+                        <Trash2 size={13} aria-hidden="true" />
+                        Delete page
+                      </Btn>
+                    )}
                   </div>
                 </div>
               )}
@@ -778,8 +846,8 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grid min-h-[70vh] grid-cols-1 bg-white lg:h-dvh lg:min-h-[560px] lg:grid-cols-[250px_minmax(0,1fr)_380px]">
-        <div className="overflow-y-auto border-b border-[#E2E8F0] bg-white lg:border-b-0 lg:border-r">{tree}</div>
+      <div className="grid min-h-[70vh] grid-cols-1 bg-card lg:h-dvh lg:min-h-[560px] lg:grid-cols-[250px_minmax(0,1fr)_380px]">
+        <div className="overflow-y-auto border-b border-[color:var(--theme-border)] bg-card lg:border-b-0 lg:border-r">{tree}</div>
         {center}
         {inspector}
       </div>
@@ -809,7 +877,7 @@ export default function StudioWorkspace({ data }: { data: StudioData }) {
 function TreeGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="meta-mono mb-1.5 border-b border-[#E2E8F0] pb-1.5 text-ink/55">{label}</p>
+      <p className="meta-mono mb-1.5 border-b border-[color:var(--theme-border)] pb-1.5 text-ink/55">{label}</p>
       {children}
     </div>
   );
@@ -832,7 +900,7 @@ function TreeItem({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left transition-colors duration-200 ${
-        active ? "bg-primary/5 font-semibold text-primary" : "text-ink hover:bg-[#F9F8F6]"
+        active ? "bg-primary/5 font-semibold text-primary" : "text-ink hover:bg-primary/10"
       }`}
     >
       <span className="min-w-0 truncate">{children}</span>
@@ -942,7 +1010,7 @@ function ColorToken({
           aria-label={`${label} color`}
           value={HEX_COLOR.test(value) ? value : "#000000"}
           onChange={(e) => onChange(e.target.value)}
-          className="h-8 w-10 cursor-pointer border border-[#E2E8F0] bg-white p-0.5"
+          className="h-8 w-10 cursor-pointer border border-[color:var(--theme-border)] bg-card p-0.5"
         />
         <input
           value={text}
@@ -951,7 +1019,7 @@ function ColorToken({
             setText(e.target.value);
             if (HEX_COLOR.test(e.target.value)) onChange(e.target.value);
           }}
-          className={`${inputCls} font-mono text-xs ${valid ? "" : "border-[#B42318]"}`}
+          className={`${inputCls} font-mono text-xs ${valid ? "" : "border-danger"}`}
         />
         <Btn disabled={!overridden} onClick={() => onChange(undefined)}>
           Inherit
@@ -1045,7 +1113,7 @@ function StudioDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-[#0F172A]/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-4" onClick={onClose}>
       <form
         role="dialog"
         aria-modal="true"
@@ -1056,7 +1124,7 @@ function StudioDialog({
           e.preventDefault();
           submit();
         }}
-        className="w-full max-w-md space-y-4 border border-[#E2E8F0] bg-white p-6"
+        className="w-full max-w-md space-y-4 border border-[color:var(--theme-border)] bg-card p-6"
       >
         <h2 className="font-serif text-2xl font-bold text-primary">{title}</h2>
         <div className="h-0.5 w-12 bg-accent" />
@@ -1096,7 +1164,7 @@ function StudioDialog({
           />
         </Field>
         {error && (
-          <p role="alert" className="text-sm text-[#B42318]">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}

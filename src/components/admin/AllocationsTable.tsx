@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { confirmAllotment, setApplicationStatus } from "@/app/actions/allotments";
+import { confirmAllotment, deleteApplication, setApplicationStatus } from "@/app/actions/allotments";
+import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { EditorialButton } from "@/components/motion/EditorialMotion";
 import { portfolioKey } from "@/lib/allotments";
 import type { ApplicationStatus } from "@/types/database";
@@ -43,7 +45,7 @@ export interface EbRowData {
 
 const TRIAGE: ApplicationStatus[] = ["pending", "shortlisted", "accepted", "waitlisted", "rejected"];
 const selectClass =
-  "w-full border border-hairline bg-white px-2 py-2 text-sm text-ink outline-none focus:border-primary disabled:opacity-50";
+  "w-full border border-hairline bg-canvas px-2 py-2 text-sm text-ink outline-none focus:border-primary disabled:opacity-50";
 
 function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
@@ -89,6 +91,44 @@ function StatusSelect({
         <option key={s}>{s}</option>
       ))}
     </select>
+  );
+}
+
+function DeleteApplication({
+  kind,
+  id,
+  name,
+  eventSlug,
+  allotted,
+  onError,
+}: {
+  kind: "delegate" | "eb";
+  id: string;
+  name: string;
+  eventSlug: string;
+  allotted?: boolean;
+  onError: (m: string) => void;
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <button
+      type="button"
+      disabled={pending}
+      onClick={() => {
+        const extra = allotted ? " Their allotted portfolio will be released." : "";
+        if (!window.confirm(`Delete the application from ${name}? This cannot be undone.${extra}`)) return;
+        start(async () => {
+          const res = await deleteApplication({ kind, id, eventSlug });
+          if (!res.ok) return onError(res.error ?? "Could not delete.");
+          router.refresh();
+        });
+      }}
+      className="mt-3 inline-flex items-center gap-1.5 border border-hairline px-2.5 py-1.5 text-xs font-semibold text-danger transition-colors hover:border-danger disabled:opacity-40"
+    >
+      <Trash2 size={12} aria-hidden="true" />
+      Delete
+    </button>
   );
 }
 
@@ -163,6 +203,14 @@ function DelegateRow({
             onError={(t) => setNote({ ok: false, text: t })}
           />
         )}
+        <DeleteApplication
+          kind="delegate"
+          id={app.id}
+          name={app.full_name}
+          eventSlug={eventSlug}
+          allotted={allotted}
+          onError={(t) => setNote({ ok: false, text: t })}
+        />
       </td>
       <td className="w-80 p-4">
         {allotted ? (
@@ -205,7 +253,7 @@ function DelegateRow({
               type="button"
               disabled={pending || !portfolio}
               onClick={confirm}
-              className="w-full border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition-opacity duration-200 hover:opacity-90 disabled:opacity-50"
+              className="w-full border border-primary bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-opacity duration-200 hover:opacity-90 disabled:opacity-50"
             >
               {pending ? "Confirming..." : "Confirm Allotment"}
             </EditorialButton>
@@ -213,7 +261,7 @@ function DelegateRow({
         )}
         <p
           aria-live="polite"
-          className={`mt-2 text-xs ${note?.ok ? "text-ink/70" : "text-red-700"}`}
+          className={`mt-2 text-xs ${note?.ok ? "text-ink/70" : "text-danger"}`}
         >
           {note?.text}
         </p>
@@ -280,7 +328,8 @@ function EbRow({ app, eventSlug }: { app: EbRowData; eventSlug: string }) {
           eventSlug={eventSlug}
           onError={setErr}
         />
-        <p aria-live="polite" className="mt-2 text-xs text-red-700">
+        <DeleteApplication kind="eb" id={app.id} name={app.full_name} eventSlug={eventSlug} onError={setErr} />
+        <p aria-live="polite" className="mt-2 text-xs text-danger">
           {err}
         </p>
       </td>

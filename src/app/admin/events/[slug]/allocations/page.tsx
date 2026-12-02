@@ -10,6 +10,7 @@ import {
   type DelegateRowData,
   type EbRowData,
 } from "@/components/admin/AllocationsTable";
+import { AddApplication } from "@/components/admin/AddApplication";
 import { canManageEvent } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { ApplicationStatus } from "@/types/database";
@@ -166,14 +167,16 @@ async function Allocations({ params, searchParams }: Pick<Props, "params" | "sea
             aria-current={status === s ? "true" : undefined}
             className={`meta-mono border px-3 py-1.5 transition-colors duration-200 ${
               status === s
-                ? "border-primary bg-primary text-white"
-                : "border-hairline bg-white text-ink/70 hover:border-primary"
+                ? "border-primary bg-primary text-on-primary"
+                : "border-hairline bg-card text-ink/70 hover:border-primary"
             }`}
           >
             {s}
           </Link>
         ))}
       </nav>
+
+      <AddApplication kind={view === "eb" ? "eb" : "delegate"} eventSlug={event.slug} />
 
       {table ?? (
         <div className="surface-card p-8 text-sm text-ink/70">No applications match this filter.</div>

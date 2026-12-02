@@ -17,7 +17,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="meta-mono text-ink/55">{eyebrow}</p>
-          <h1 className="mt-2 font-serif text-3xl font-bold text-primary md:text-4xl">{title}</h1>
+          <h1 className="mt-2 font-serif text-3xl font-normal uppercase leading-[1.02] tracking-[-0.02em] text-ink md:text-4xl">{title}</h1>
           {description && <p className="mt-2 max-w-2xl text-sm text-ink/70">{description}</p>}
         </div>
         {actions}

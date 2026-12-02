@@ -150,6 +150,19 @@ export function PressDesk({ assignments, committees, initialArticles }: Props) {
     reset();
   }
 
+  async function remove(a: DeskArticle) {
+    if (!window.confirm(`Delete "${a.title}"? This cannot be undone.`)) return;
+    setError(null);
+    setNotice(null);
+    const { data, error: err } = await supabase.from("press_articles").delete().eq("id", a.id).select("id");
+    if (err) return setError(err.message);
+    // RLS can silently match zero rows.
+    if (!data || data.length === 0) return setError("You do not have permission to delete this piece.");
+    setArticles((prev) => prev.filter((x) => x.id !== a.id));
+    if (editingId === a.id) reset();
+    setNotice("Deleted.");
+  }
+
   return (
     <div className="space-y-8">
       <form onSubmit={save} className="surface-card space-y-4 p-5">
@@ -201,8 +214,8 @@ export function PressDesk({ assignments, committees, initialArticles }: Props) {
                 key={k}
                 className={`meta-mono -ml-px cursor-pointer border px-3 py-2 first:ml-0 has-focus-visible:outline-2 ${
                   kind === k
-                    ? "border-primary bg-primary text-white"
-                    : "border-hairline bg-white text-ink/70 hover:border-primary"
+                    ? "border-primary bg-primary text-on-primary"
+                    : "border-hairline bg-card text-ink/70 hover:border-primary"
                 }`}
               >
                 <input
@@ -299,7 +312,7 @@ export function PressDesk({ assignments, committees, initialArticles }: Props) {
         {articles.length === 0 ? (
           <p className="mt-3 text-sm text-ink/60">Nothing yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-hairline border-hairline bg-white">
+          <ul className="mt-3 divide-y divide-hairline border-hairline bg-card">
             {articles.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -309,7 +322,12 @@ export function PressDesk({ assignments, committees, initialArticles }: Props) {
                   <p className="truncate text-sm font-medium">{a.title}</p>
                 </div>
                 {(a.status !== "published" || canPublish) && (
-                  <Btn onClick={() => edit(a)}>Edit</Btn>
+                  <>
+                    <Btn onClick={() => edit(a)}>Edit</Btn>
+                    <Btn variant="ghost" onClick={() => void remove(a)}>
+                      Delete
+                    </Btn>
+                  </>
                 )}
               </li>
             ))}

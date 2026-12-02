@@ -5,7 +5,7 @@ import { Resend } from "resend";
 import { canManageEvent } from "@/lib/admin";
 import { parsePortfolioKey } from "@/lib/allotments";
 import { createClient } from "@/lib/supabase/server";
-import type { ApplicationStatus, ConfirmAllotmentResult } from "@/types/database";
+import type { ApplicationStatus, ConfirmAllotmentResult, EbPosition } from "@/types/database";
 
 export type AllotmentResult =
   | { ok: true; emailSent: boolean; message: string }
@@ -209,6 +209,117 @@ export async function setApplicationStatus(input: {
   if (error || !data || data.length === 0) {
     return { ok: false, error: "The status could not be updated." };
   }
+
+  revalidatePath(`/admin/events/${event.slug}/allocations`);
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ */
+/* Delete and create applications by hand                              */
+/* ------------------------------------------------------------------ */
+
+async function manageable(eventSlug: string) {
+  const supabase = await createClient();
+  const { data: event } = await supabase.from("events").select("id, slug").eq("slug", eventSlug).maybeSingle();
+  if (!event) return { error: "Event not found." as const };
+  const access = await canManageEvent(supabase, event.id);
+  if (!access.allowed) return { error: "You do not have permission to do that." as const };
+  return { supabase, event };
+}
+
+/** Permanently removes one application. An allotted delegate's portfolio is released back to open. */
+export async function deleteApplication(input: {
+  kind: "delegate" | "eb";
+  id: string;
+  eventSlug: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const m = await manageable(input.eventSlug);
+  if ("error" in m) return { ok: false, error: m.error };
+  const { supabase, event } = m;
+
+  if (input.kind === "delegate") {
+    const { data: app } = await supabase
+      .from("delegate_applications")
+      .select("id, status, committee_id, allocated_portfolio")
+      .eq("id", input.id)
+      .eq("event_id", event.id)
+      .maybeSingle();
+    if (!app) return { ok: false, error: "Application not found." };
+
+    // Free the allotted seat so the portfolio does not stay marked as taken.
+    if (app.status === "allotted" && app.committee_id && app.allocated_portfolio) {
+      const { data: c } = await supabase
+        .from("committee_portfolios")
+        .select("id, portfolios")
+        .eq("id", app.committee_id)
+        .maybeSingle();
+      if (c) {
+        const portfolios = (c.portfolios ?? []).map((p) =>
+          p.name === app.allocated_portfolio ? { name: p.name, status: "open" as const } : p,
+        );
+        await supabase.from("committee_portfolios").update({ portfolios }).eq("id", c.id);
+      }
+    }
+  }
+
+  const table = input.kind === "delegate" ? "delegate_applications" : "eb_applications";
+  const { data, error } = await supabase.from(table).delete().eq("id", input.id).eq("event_id", event.id).select("id");
+  if (error || !data || data.length === 0) return { ok: false, error: error?.message ?? "Could not delete." };
+
+  revalidatePath(`/admin/events/${event.slug}/allocations`);
+  revalidatePath(`/events/${event.slug}`);
+  return { ok: true };
+}
+
+/** Adds an application on behalf of someone (walk-in, paper form, email). */
+export async function createApplication(input: {
+  kind: "delegate" | "eb";
+  eventSlug: string;
+  full_name: string;
+  email: string;
+  school?: string;
+  grade?: string;
+  experience?: string;
+  position?: string;
+  committee_preference?: string;
+  motivation?: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const full_name = input.full_name.trim();
+  const email = input.email.trim();
+  if (!full_name) return { ok: false, error: "Name is required." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Enter a valid email." };
+
+  const EB_POSITIONS: EbPosition[] = ["chair", "vice_chair", "rapporteur", "crisis_director", "judge", "press"];
+  const position = EB_POSITIONS.find((p) => p === (input.position || "chair"));
+  if (input.kind === "eb" && !position) return { ok: false, error: "Pick a valid position." };
+
+  const m = await manageable(input.eventSlug);
+  if ("error" in m) return { ok: false, error: m.error };
+  const { supabase, event } = m;
+
+  const { error } =
+    input.kind === "delegate"
+      ? await supabase.from("delegate_applications").insert({
+          event_id: event.id,
+          full_name,
+          email,
+          school: input.school?.trim() || null,
+          grade: input.grade?.trim() || null,
+          experience: input.experience?.trim() || null,
+          status: "pending",
+        })
+      : await supabase.from("eb_applications").insert({
+          event_id: event.id,
+          full_name,
+          email,
+          grade: input.grade?.trim() || null,
+          position: position ?? "chair",
+          committee_preference: input.committee_preference?.trim() || null,
+          experience: input.experience?.trim() || null,
+          motivation: input.motivation?.trim() || null,
+          status: "pending",
+        });
+  if (error) return { ok: false, error: error.message };
 
   revalidatePath(`/admin/events/${event.slug}/allocations`);
   return { ok: true };

@@ -78,10 +78,10 @@ export function MediaField({ value, onChange, accept, folder }: Props) {
       </div>
       {accept === "image" && value && (
         // eslint-disable-next-line @next/next/no-img-element -- arbitrary editor-supplied host
-        <img src={value} alt="" className="mt-2 h-16 border border-[#E2E8F0] object-cover" />
+        <img src={value} alt="" className="mt-2 h-16 border border-[color:var(--theme-border)] object-cover" />
       )}
       {error && (
-        <p role="alert" className="mt-1 text-xs text-[#B42318]">
+        <p role="alert" className="mt-1 text-xs text-danger">
           {error}
         </p>
       )}

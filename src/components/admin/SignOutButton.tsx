@@ -25,7 +25,7 @@ export function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={pending}
-      className="meta-mono inline-flex items-center gap-1.5 border border-[#E2E8F0] bg-white px-3 py-1.5 text-ink/80 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
+      className="meta-mono inline-flex items-center gap-1.5 border border-[color:var(--theme-border)] bg-card px-3 py-1.5 text-ink/80 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
     >
       <LogOut size={13} aria-hidden="true" />
       {pending ? "Signing out..." : "Sign out"}
