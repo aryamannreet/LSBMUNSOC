@@ -1,0 +1,19 @@
+﻿{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (local)",
+      "options": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "qwen35-32k": {
+          "name": "Qwen 3.5 9B (32K)",
+          "tools": true
+        }
+      }
+    }
+  },
+  "model": "ollama/qwen35-32k"
+}

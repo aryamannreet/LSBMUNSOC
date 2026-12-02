@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/* Theme tokens: overridden per event / page by <ThemeProvider>. */
+:root {
+  --theme-primary: #1565b4; /* LSB Royal Blue */
+  --theme-accent: #689f38; /* LSB Leaf Green: surgical accent only */
+  --theme-bg: #f9f8f6;
+  --theme-text: #0f172a;
+  --theme-border: #e2e8f0;
+  --theme-card: #ffffff;
+}
+
+@theme inline {
+  --color-primary: var(--theme-primary);
+  --color-accent: var(--theme-accent);
+  --color-canvas: var(--theme-bg);
+  --color-ink: var(--theme-text);
+  --color-hairline: var(--theme-border);
+  --color-card: var(--theme-card);
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-mono), "IBM Plex Mono", monospace;
+
+  /* Zero drop-shadow defaults: elevation comes from borders. */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+  --drop-shadow-xs: none;
+  --drop-shadow-sm: none;
+  --drop-shadow: none;
+  --drop-shadow-md: none;
+  --drop-shadow-lg: none;
+  --drop-shadow-xl: none;
+  --drop-shadow-2xl: none;
+}
+
+html {
+  background: #f9f8f6;
+}
+
+body {
+  background: var(--theme-bg, #f9f8f6);
+  color: var(--theme-text, #0f172a);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+/* Metadata / codes / timers */
+.meta-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Clean 1px border utilities */
+.border-hairline {
+  border: 1px solid var(--theme-border);
+}
+.border-t-hairline {
+  border-top: 1px solid var(--theme-border);
+}
+.border-b-hairline {
+  border-bottom: 1px solid var(--theme-border);
+}
+.border-l-hairline {
+  border-left: 1px solid var(--theme-border);
+}
+.border-r-hairline {
+  border-right: 1px solid var(--theme-border);
+}
+
+/* Elevated card: white surface, hairline border, no shadow */
+.surface-card {
+  background: var(--theme-card);
+  border: 1px solid var(--theme-border);
+  box-shadow: none;
+}
+
+/* Surgical accent: 2px rule */
+.accent-rule {
+  height: 2px;
+  background: var(--theme-accent);
+}
+
+/* No drop shadows by default */
+*,
+*::before,
+*::after {
+  box-shadow: none;
+}
