@@ -141,11 +141,11 @@ async function HomeContent() {
           </div>
 
           {/* Visual: fixed fluid height when stacked (above the text on phones/tablets), fills the column on desktop. */}
-          <HeroParallax className="relative z-0 order-first -mx-5 -mb-14 h-[clamp(17rem,86vw,30rem)] sm:-mx-8 sm:-mb-20 lg:order-none lg:mx-0 lg:mb-0 lg:h-auto">
+          <HeroParallax className="relative z-0 order-first -mx-5 -mb-14 h-[clamp(17rem,86vw,30rem)] sm:-mx-8 sm:-mb-20 lg:order-none lg:mx-0 lg:-mr-14 lg:mb-0 lg:h-auto min-[1680px]:-mr-[calc(3.5rem+(100vw-1680px)/2)]">
             {/* Phone/tablet poster treatment: glow, rings and a fade so the artwork melts into the page. */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="absolute -right-[10%] top-[8%] h-[88%] lg:-right-[4%] lg:top-[4%] lg:h-[92%] aspect-square rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(93,168,240,0.34),rgba(21,101,180,0.12)_55%,transparent_72%)]" />
-              <svg className="absolute -right-[18%] top-[2%] h-[100%] aspect-square lg:-right-[8%] lg:top-0 lg:h-[100%]" viewBox="0 0 200 200" fill="none">
+              <div className="absolute inset-0 bg-[radial-gradient(closest-side_at_50%_50%,rgba(93,168,240,0.34),rgba(21,101,180,0.12)_60%,transparent_100%)]" />
+              <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" viewBox="0 0 200 200" fill="none">
                 <circle cx="100" cy="100" r="96" stroke="#5DA8F0" strokeOpacity="0.35" strokeWidth="0.5" />
                 <circle cx="100" cy="100" r="74" stroke="#88C64B" strokeOpacity="0.35" strokeWidth="0.5" strokeDasharray="1.5 3" />
                 <circle cx="100" cy="100" r="52" stroke="#5DA8F0" strokeOpacity="0.25" strokeWidth="0.5" />
@@ -153,8 +153,10 @@ async function HomeContent() {
               <div className="absolute inset-x-0 top-0 h-px bg-[#255A91] lg:hidden" />
               <div className="absolute inset-y-0 left-5 w-px bg-gradient-to-b from-[#255A91]/70 to-transparent sm:left-8 lg:hidden" />
             </div>
-            <DitheredFocalVisual src="/focal.png" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#092C52] via-[#092C52]/70 to-transparent lg:hidden" />
+            {/* Fade only the statue (not the rings) into the page on phones/tablets. */}
+            <div className="h-full [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)] lg:[mask-image:none]">
+              <DitheredFocalVisual src="/focal.png" />
+            </div>
           </HeroParallax>
         </div>
       </section>
