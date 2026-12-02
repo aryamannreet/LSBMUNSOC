@@ -43,72 +43,72 @@ export async function NavbarServer() {
   const openRegEvent = activeEvents.find((e) => e.registration_open && !e.is_external);
 
   const conferenceSublinks: { label: string; href: string }[] = [
-    { label: "all sessions", href: "/conferences" },
+    { label: "All sessions", href: "/conferences" },
   ];
   if (primaryEvent) {
     const href =
       primaryEvent.is_external && primaryEvent.external_url
         ? primaryEvent.external_url
         : `/events/${primaryEvent.slug}`;
-    conferenceSublinks.push({ label: primaryEvent.name.toLowerCase(), href });
+    conferenceSublinks.push({ label: primaryEvent.name, href });
   }
   if (openRegEvent) {
-    conferenceSublinks.push({ label: "registration", href: `/events/${openRegEvent.slug}/register` });
+    conferenceSublinks.push({ label: "Registration", href: `/events/${openRegEvent.slug}/register` });
   } else if (activeEvents.length > 1) {
     const second = activeEvents.find((e) => e.id !== primaryEvent?.id);
     if (second) {
       const href = second.is_external && second.external_url ? second.external_url : `/events/${second.slug}`;
-      conferenceSublinks.push({ label: second.name.toLowerCase(), href });
+      conferenceSublinks.push({ label: second.name, href });
     }
   }
 
   const hasGuides = resRows.some((r) => r.category === "background_guide" || r.category === "handbook");
   const hasRules = resRows.some((r) => r.category === "rules_of_procedure" || r.category === "moot_memorial_guide");
   const resourceSublinks: { label: string; href: string }[] = [
-    { label: "all resources", href: "/resources" },
+    { label: "All resources", href: "/resources" },
   ];
-  if (hasGuides) resourceSublinks.push({ label: "delegate guides", href: "/resources" });
-  if (hasRules) resourceSublinks.push({ label: "rules & briefs", href: "/resources" });
+  if (hasGuides) resourceSublinks.push({ label: "Delegate guides", href: "/resources" });
+  if (hasRules) resourceSublinks.push({ label: "Rules & briefs", href: "/resources" });
 
   const hasExec = secRows.some((r) => (r.tier ?? "executive") === "executive");
   const hasHead = secRows.some((r) => r.tier === "head");
   const secretariatSublinks: { label: string; href: string }[] = [
-    { label: "leadership", href: hasExec ? "/secretariat#tier-executive" : "/secretariat" },
+    { label: "Leadership", href: hasExec ? "/secretariat#tier-executive" : "/secretariat" },
   ];
-  if (hasHead) secretariatSublinks.push({ label: "heads & directors", href: "/secretariat#tier-head" });
+  if (hasHead) secretariatSublinks.push({ label: "Heads & directors", href: "/secretariat#tier-head" });
   if (openRegEvent) {
-    secretariatSublinks.push({ label: "eb applications", href: `/events/${openRegEvent.slug}/eb-apply` });
+    secretariatSublinks.push({ label: "EB applications", href: `/events/${openRegEvent.slug}/eb-apply` });
   }
 
   const autoModules: NavModule[] = [
     {
       id: "conferences",
-      label: "conferences",
+      label: "Conferences",
       href: "/conferences",
       sublinks: conferenceSublinks.slice(0, 3),
       icon: "conferences",
     },
     {
       id: "resources",
-      label: "resources",
+      label: "Resources",
       href: "/resources",
       sublinks: resourceSublinks.slice(0, 3),
       icon: "resources",
     },
     {
       id: "secretariat",
-      label: "secretariat",
+      label: "Secretariat",
       href: "/secretariat",
       sublinks: secretariatSublinks.slice(0, 3),
       icon: "secretariat",
     },
     {
       id: "contact",
-      label: "contact",
+      label: "Contact",
       href: "/contact",
       sublinks: [
-        { label: "inquiries", href: "/contact" },
-        { label: "home", href: "/" },
+        { label: "Inquiries", href: "/contact" },
+        { label: "Home", href: "/" },
       ],
       icon: "contact",
     },

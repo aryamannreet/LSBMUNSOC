@@ -39,10 +39,10 @@ export interface NavConfig {
 
 export const DEFAULT_NAV: NavConfig = {
   modules: [
-    { id: "conferences", label: "conferences", href: "/conferences", visible: true, sublinks: [] },
-    { id: "resources", label: "resources", href: "/resources", visible: true, sublinks: [] },
-    { id: "secretariat", label: "secretariat", href: "/secretariat", visible: true, sublinks: [] },
-    { id: "contact", label: "contact", href: "/contact", visible: true, sublinks: [] },
+    { id: "conferences", label: "Conferences", href: "/conferences", visible: true, sublinks: [] },
+    { id: "resources", label: "Resources", href: "/resources", visible: true, sublinks: [] },
+    { id: "secretariat", label: "Secretariat", href: "/secretariat", visible: true, sublinks: [] },
+    { id: "contact", label: "Contact", href: "/contact", visible: true, sublinks: [] },
   ],
   register_label: "Register Now",
 };

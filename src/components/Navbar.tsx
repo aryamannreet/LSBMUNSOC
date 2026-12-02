@@ -19,32 +19,32 @@ export type NavModule = {
 const DEFAULT_MODULES: NavModule[] = [
   {
     id: "conferences",
-    label: "conferences",
+    label: "Conferences",
     href: "/conferences",
-    sublinks: [{ label: "all sessions", href: "/conferences" }],
+    sublinks: [{ label: "All sessions", href: "/conferences" }],
     icon: "conferences",
   },
   {
     id: "resources",
-    label: "resources",
+    label: "Resources",
     href: "/resources",
-    sublinks: [{ label: "all resources", href: "/resources" }],
+    sublinks: [{ label: "All resources", href: "/resources" }],
     icon: "resources",
   },
   {
     id: "secretariat",
-    label: "secretariat",
+    label: "Secretariat",
     href: "/secretariat",
-    sublinks: [{ label: "leadership", href: "/secretariat" }],
+    sublinks: [{ label: "Leadership", href: "/secretariat" }],
     icon: "secretariat",
   },
   {
     id: "contact",
-    label: "contact",
+    label: "Contact",
     href: "/contact",
     sublinks: [
-      { label: "inquiries", href: "/contact" },
-      { label: "home", href: "/" },
+      { label: "Inquiries", href: "/contact" },
+      { label: "Home", href: "/" },
     ],
     icon: "contact",
   },
@@ -154,10 +154,10 @@ export function Navbar({
           aria-label="Legacy MUN Society home"
         >
           <EmblemMark />
-          <span className="font-sans text-lg font-medium leading-[1.05] tracking-[-0.03em] text-[#EEF5FC]">
-            legacy mun
+          <span className="font-sans text-lg font-medium leading-[1.05] tracking-[-0.01em] text-[#EEF5FC]">
+            Legacy MUN
             <br />
-            society
+            Society
           </span>
         </Link>
 
@@ -178,7 +178,7 @@ export function Navbar({
                   <Link
                     href={mod.href}
                     aria-current={active ? "page" : undefined}
-                    className={`block font-sans text-[19px] font-normal leading-none tracking-[-0.03em] transition-colors ${
+                    className={`block font-sans text-[19px] font-normal leading-none tracking-[-0.01em] transition-colors ${
                       active ? "text-[#B5E582]" : "text-[#EEF5FC] group-hover:text-[#A9D3FD]"
                     }`}
                   >
@@ -205,7 +205,7 @@ export function Navbar({
         <div className="hidden self-stretch md:flex">
           <Link
             href={registerHref}
-            className="group flex h-full w-full shrink-0 items-center gap-2 border-l border-[#255A91] bg-[#EEF5FC] px-6 font-sans text-[13px] font-semibold uppercase tracking-[0.08em] text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
+            className="group flex h-full w-full shrink-0 items-center gap-2 border-l border-[#255A91] bg-[#EEF5FC] px-6 font-sans text-[13px] font-semibold tracking-[0.01em] text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
           >
             <span>{registerLabel}</span>
             <ArrowUpRight
@@ -255,7 +255,7 @@ export function Navbar({
                       <Link
                         href={mod.href}
                         onClick={() => setOpen(false)}
-                        className={`font-sans text-2xl tracking-[-0.03em] ${
+                        className={`font-sans text-2xl tracking-[-0.01em] ${
                           active ? "text-[#B5E582]" : "text-[#EEF5FC]"
                         }`}
                       >
