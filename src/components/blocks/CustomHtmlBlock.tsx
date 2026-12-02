@@ -1,33 +1,36 @@
-import createDOMPurify from "dompurify";
-import { JSDOM } from "jsdom";
+import sanitize from "sanitize-html";
 import type { CustomHtmlCssBlock } from "@/types/database";
 import { BlockSection } from "./shared";
 
-// DOMPurify needs a DOM; this block renders on the server, so give it a jsdom window (created once).
-const DOMPurify = createDOMPurify(new JSDOM("").window);
-
 /**
- * Editor-supplied HTML is sanitized with DOMPurify. Scripts, event handlers,
- * embeds, forms, inline `style` attributes and <style> tags are removed.
+ * Editor-supplied HTML is sanitized with sanitize-html (a pure-JS parser, no DOM required, so it
+ * runs safely in the serverless runtime; jsdom-based sanitizers crashed there with ERR_REQUIRE_ESM).
+ * Scripts, event handlers, embeds, forms, inline `style` attributes and <style> tags are removed.
  */
 function sanitizeHtml(html: string): string {
-  return DOMPurify.sanitize(html, {
-    USE_PROFILES: { html: true },
-    FORBID_TAGS: [
-      "style",
-      "form",
-      "input",
-      "textarea",
-      "select",
-      "button",
-      "iframe",
-      "object",
-      "embed",
-      "link",
-      "meta",
-      "base",
+  return sanitize(html, {
+    allowedTags: [
+      ...sanitize.defaults.allowedTags,
+      "img", "figure", "figcaption", "picture", "source", "section", "article", "header",
+      "footer", "main", "nav", "aside", "mark", "small", "sub", "sup", "u", "s", "del", "ins",
+      "abbr", "time", "details", "summary", "hgroup",
     ],
-    FORBID_ATTR: ["style"],
+    allowedAttributes: {
+      "*": ["class", "id", "title", "lang", "dir", "role", "aria-*", "data-*"],
+      a: ["href", "name", "target", "rel"],
+      img: ["src", "srcset", "alt", "width", "height", "loading"],
+      source: ["srcset", "media", "type"],
+      td: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan", "scope"],
+    },
+    allowedSchemes: ["http", "https", "mailto", "tel"],
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (tagName, attribs) => ({
+        tagName,
+        attribs: attribs.target ? { ...attribs, rel: "noopener noreferrer" } : attribs,
+      }),
+    },
   });
 }
 
@@ -109,7 +112,7 @@ function scopeRules(css: string, scope: string, allowAt: boolean): string {
 }
 
 /**
- * DOMPurify does not process CSS, so stylesheets are parsed and rebuilt.
+ * sanitize-html does not process CSS, so stylesheets are parsed and rebuilt.
  * Comments, backslash escapes (defeating `u\72l(` tricks) and `<` (which could
  * close the <style> element) are stripped first, then `scopeRules` scopes every
  * selector to this block and `cleanDeclarations` blocks URL fetches and script.

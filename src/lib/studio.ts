@@ -253,7 +253,7 @@ export const BLOCK_DEFS: BlockDef[] = [
         key: "html",
         label: "HTML",
         kind: "code",
-        hint: "Sanitized with DOMPurify: scripts, forms, iframes and inline styles are removed.",
+        hint: "Sanitized on the server: scripts, forms, iframes and inline styles are removed.",
       },
       {
         key: "css",
