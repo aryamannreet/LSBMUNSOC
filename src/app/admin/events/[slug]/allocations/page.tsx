@@ -98,7 +98,7 @@ async function Allocations({ params, searchParams }: Pick<Props, "params" | "sea
         let q = supabase
           .from("delegate_applications")
           .select(
-            "id, full_name, email, school, grade, status, experience, committee_id, committee_preferences, portfolio_preferences, allocated_portfolio, created_at",
+            "id, full_name, email, school, grade, status, experience, committee_id, committee_preferences, portfolio_preferences, allocated_portfolio, answers, created_at",
           )
           .eq("event_id", event.id)
           .order("created_at", { ascending: true })
@@ -124,7 +124,7 @@ async function Allocations({ params, searchParams }: Pick<Props, "params" | "sea
   } else {
     let q = supabase
       .from("eb_applications")
-      .select("id, full_name, email, grade, position, committee_preference, experience, motivation, status, created_at")
+      .select("id, full_name, email, grade, position, committee_preference, experience, motivation, answers, status, created_at")
       .eq("event_id", event.id)
       .order("created_at", { ascending: true })
       .limit(PAGE_LIMIT);
@@ -137,7 +137,19 @@ async function Allocations({ params, searchParams }: Pick<Props, "params" | "sea
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-10">
-      <PageHeader eyebrow={event.name} title="Allocations" description="Review applicants, update their status and allot portfolios." />
+      <PageHeader
+        eyebrow={event.name}
+        title="Allocations"
+        description="Review applicants, update their status and allot portfolios."
+        actions={
+          <Link
+            href={`/admin/events/${event.slug}/forms`}
+            className="meta-mono text-ink/60 underline-offset-4 hover:text-primary hover:underline"
+          >
+            Manage forms
+          </Link>
+        }
+      />
 
       <nav aria-label="Application type" className="mb-4 flex gap-6 border-b-hairline">
         {(

@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Captcha } from "@/components/Captcha";
 import { EditorialButton } from "@/components/motion/EditorialMotion";
+import type { FormField } from "@/types/database";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -28,6 +29,7 @@ interface FormStepsProps {
   error?: string;
   submitLabel: string;
   eventSlug: string;
+  formId: string;
 }
 
 /**
@@ -35,7 +37,7 @@ interface FormStepsProps {
  * `hidden`) so a single native <form> submits all fields; "Continue" validates
  * only the visible step through the browser's constraint API.
  */
-export function FormSteps({ action, steps, pending, error, submitLabel, eventSlug }: FormStepsProps) {
+export function FormSteps({ action, steps, pending, error, submitLabel, eventSlug, formId }: FormStepsProps) {
   const [step, setStep] = useState(0);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const reduce = useReducedMotion() ?? false;
@@ -57,6 +59,7 @@ export function FormSteps({ action, steps, pending, error, submitLabel, eventSlu
   return (
     <form action={action} className="surface-card p-6 md:p-10" noValidate={false}>
       <input type="hidden" name="event_slug" value={eventSlug} />
+      <input type="hidden" name="form_id" value={formId} />
       {/* Honeypot */}
       <div className="hidden" aria-hidden="true">
         <label>
@@ -154,3 +157,38 @@ export function ApplicationSuccess({ title, message }: { title: string; message:
 
 export const EXPERIENCE_LEVELS = ["None", "1-2 conferences", "3-5 conferences", "6+ conferences"];
 export const GRADES = ["8", "9", "10", "11", "12"];
+
+/** The final "More questions" step built from an admin-defined form; null when there are none. */
+export function extraStep(fields: FormField[], fe: Record<string, string>): StepDef | null {
+  if (fields.length === 0) return null;
+  return {
+    title: "More questions",
+    blurb: "A few extra questions from the Secretariat.",
+    content: (
+      <>
+        {fields.map((f) => {
+          const name = `extra_${f.id}`;
+          return (
+            <label key={f.id} className="block text-sm font-medium">
+              {f.label}
+              {!f.required && <span className="text-ink/50"> (optional)</span>}
+              {f.type === "textarea" ? (
+                <textarea name={name} required={f.required} rows={5} maxLength={3000} className={inputClass} />
+              ) : f.type === "select" ? (
+                <select name={name} required={f.required} defaultValue="" className={inputClass}>
+                  <option value="">{f.required ? "Select" : "No answer"}</option>
+                  {(f.options ?? []).map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              ) : (
+                <input name={name} required={f.required} maxLength={500} className={inputClass} />
+              )}
+              <FieldError message={fe[name]} />
+            </label>
+          );
+        })}
+      </>
+    ),
+  };
+}

@@ -12,8 +12,10 @@ import {
   FormSteps,
   GRADES,
   inputClass,
+  extraStep,
   type StepDef,
 } from "./FormSteps";
+import type { FormField } from "@/types/database";
 
 export interface CommitteeOption {
   id: string;
@@ -27,9 +29,13 @@ const ORDINALS = ["1st", "2nd", "3rd"];
 
 export function DelegateForm({
   eventSlug,
+  formId,
+  extraFields,
   committees,
 }: {
   eventSlug: string;
+  formId: string;
+  extraFields: FormField[];
   committees: CommitteeOption[];
 }) {
   const [state, formAction, pending] = useActionState(submitDelegateApplication, initial);
@@ -181,6 +187,8 @@ export function DelegateForm({
       ),
     },
   ];
+  const more = extraStep(extraFields, fe);
+  if (more) steps.push(more);
 
   return (
     <FormSteps
@@ -190,6 +198,7 @@ export function DelegateForm({
       error={state.status === "error" ? state.message : undefined}
       submitLabel="Submit application"
       eventSlug={eventSlug}
+      formId={formId}
     />
   );
 }

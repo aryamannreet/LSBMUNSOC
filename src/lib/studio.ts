@@ -289,7 +289,7 @@ export function newBlock(type: BlockType): BlockConfig {
 export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Static sibling routes under /events/[slug] that a custom page must not shadow. */
-export const RESERVED_PAGE_SLUGS = new Set(["home", "committees", "register", "eb-apply"]);
+export const RESERVED_PAGE_SLUGS = new Set(["home", "committees", "register", "eb-apply", "apply"]);
 
 const BORDER_STYLES = new Set(["hairline", "solid", "none"]);
 

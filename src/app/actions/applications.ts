@@ -1,8 +1,9 @@
 "use server";
 
 import { CAPTCHA_ERROR, verifyCaptcha } from "@/lib/captcha";
+import { collectAnswers } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
-import type { EbPosition } from "@/types/database";
+import type { ApplicationForm, ApplicationFormKind, EbPosition } from "@/types/database";
 
 export interface ApplicationState {
   status: "idle" | "success" | "error";
@@ -24,6 +25,25 @@ const LEVELS = ["None", "1-2 conferences", "3-5 conferences", "6+ conferences"];
 function field(fd: FormData, key: string): string {
   const v = fd.get(key);
   return typeof v === "string" ? v.trim() : "";
+}
+
+/** Loads the open form a submission claims to come from; the id is client-supplied. */
+async function loadOpenForm(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  eventId: string,
+  formId: string,
+  kind: ApplicationFormKind,
+): Promise<ApplicationForm | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(formId)) return null;
+  const { data } = await supabase
+    .from("application_forms")
+    .select("*")
+    .eq("id", formId)
+    .eq("event_id", eventId)
+    .eq("kind", kind)
+    .eq("is_open", true)
+    .maybeSingle();
+  return (data as ApplicationForm | null) ?? null;
 }
 
 const GENERIC_ERROR =
@@ -91,6 +111,12 @@ export async function submitDelegateApplication(
   if (!event.enable_native_reg) {
     return { status: "error", message: "Registration for this event is closed." };
   }
+  const form = await loadOpenForm(supabase, event.id, field(fd, "form_id"), "delegate");
+  if (!form) return { status: "error", message: "This form is closed or no longer exists." };
+  const extra = collectAnswers(fd, form.fields);
+  if (Object.keys(extra.errors).length > 0) {
+    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: extra.errors };
+  }
 
   // Committee ids come from the client: confirm each belongs to this event.
   const { data: committees } = await supabase
@@ -129,6 +155,8 @@ export async function submitDelegateApplication(
     grade,
     portfolio_preferences,
     experience,
+    form_id: form.id,
+    answers: extra.answers,
     status: "pending",
   });
   if (error) return { status: "error", message: GENERIC_ERROR };
@@ -191,6 +219,12 @@ export async function submitEbApplication(
   if (!event.enable_eb_apps) {
     return { status: "error", message: "Executive Board applications are closed." };
   }
+  const form = await loadOpenForm(supabase, event.id, field(fd, "form_id"), "eb");
+  if (!form) return { status: "error", message: "This form is closed or no longer exists." };
+  const extra = collectAnswers(fd, form.fields);
+  if (Object.keys(extra.errors).length > 0) {
+    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: extra.errors };
+  }
 
   const experience = [`MUN: ${munLevel}`, `Moot: ${mootLevel}`, notes && `\n${notes}`]
     .filter(Boolean)
@@ -205,6 +239,8 @@ export async function submitEbApplication(
     committee_preference: committeePref || null,
     experience,
     motivation,
+    form_id: form.id,
+    answers: extra.answers,
     status: "pending",
   });
   if (error) return { status: "error", message: GENERIC_ERROR };

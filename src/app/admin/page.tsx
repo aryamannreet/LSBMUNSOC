@@ -127,6 +127,15 @@ async function Admin() {
               note="Review applicants and allot portfolios."
             />
           ))}
+          {events.map((e) => (
+            <ActionCard
+              key={`forms-${e.id}`}
+              href={`/admin/events/${e.slug}/forms`}
+              eyebrow="Forms"
+              title={`${e.name} forms`}
+              note="Create and remove application forms."
+            />
+          ))}
         </Section>
       )}
 

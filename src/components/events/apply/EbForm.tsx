@@ -9,8 +9,10 @@ import {
   FormSteps,
   GRADES,
   inputClass,
+  extraStep,
   type StepDef,
 } from "./FormSteps";
+import type { FormField } from "@/types/database";
 
 const initial: ApplicationState = { status: "idle", message: "" };
 
@@ -25,9 +27,13 @@ const POSITIONS: { value: string; label: string }[] = [
 
 export function EbForm({
   eventSlug,
+  formId,
+  extraFields,
   committeeNames,
 }: {
   eventSlug: string;
+  formId: string;
+  extraFields: FormField[];
   committeeNames: string[];
 }) {
   const [state, formAction, pending] = useActionState(submitEbApplication, initial);
@@ -149,6 +155,8 @@ export function EbForm({
       ),
     },
   ];
+  const more = extraStep(extraFields, fe);
+  if (more) steps.push(more);
 
   return (
     <FormSteps
@@ -158,6 +166,7 @@ export function EbForm({
       error={state.status === "error" ? state.message : undefined}
       submitLabel="Submit application"
       eventSlug={eventSlug}
+      formId={formId}
     />
   );
 }

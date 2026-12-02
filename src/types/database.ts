@@ -355,6 +355,40 @@ export interface CommitteePortfolio {
   updated_at: string;
 }
 
+export type FormFieldType = "text" | "textarea" | "select";
+
+/** An extra question an admin adds to an application form. */
+export interface FormField {
+  id: string;
+  label: string;
+  type: FormFieldType;
+  required: boolean;
+  /** Choices for `select` fields. */
+  options?: string[];
+}
+
+/** A stored answer; the label is copied so later edits to the form do not lose context. */
+export interface FormAnswer {
+  label: string;
+  value: string;
+}
+
+export type ApplicationFormKind = "delegate" | "eb";
+
+export interface ApplicationForm {
+  id: string;
+  event_id: string;
+  kind: ApplicationFormKind;
+  slug: string;
+  title: string;
+  intro: string | null;
+  is_open: boolean;
+  fields: FormField[];
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface DelegateApplication {
   id: string;
   event_id: string;
@@ -369,6 +403,10 @@ export interface DelegateApplication {
   school: string | null;
   portfolio_preferences: string[];
   experience: string | null;
+  /** application_forms.id this came in through; null for hand-added or deleted-form rows. */
+  form_id: string | null;
+  /** Answers to the form's extra questions. */
+  answers: FormAnswer[];
   status: ApplicationStatus;
   allocated_portfolio: string | null;
   internal_notes: string | null;
@@ -386,6 +424,8 @@ export interface EbApplication {
   committee_preference: string | null;
   experience: string | null;
   motivation: string | null;
+  form_id: string | null;
+  answers: FormAnswer[];
   status: ApplicationStatus;
   internal_notes: string | null;
   created_at: string;
@@ -566,6 +606,10 @@ export interface Database {
       eb_applications: TableDef<
         EbApplication,
         "event_id" | "full_name" | "email" | "position"
+      >;
+      application_forms: TableDef<
+        ApplicationForm,
+        "event_id" | "kind" | "slug" | "title"
       >;
       chairing_sessions: TableDef<
         ChairingSession,

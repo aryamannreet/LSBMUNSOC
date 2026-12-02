@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { EditorialButton } from "@/components/motion/EditorialMotion";
 import { portfolioKey } from "@/lib/allotments";
-import type { ApplicationStatus } from "@/types/database";
+import type { ApplicationStatus, FormAnswer } from "@/types/database";
 
 export interface AdminCommittee {
   id: string;
@@ -27,6 +27,7 @@ export interface DelegateRowData {
   committee_preferences: string[];
   portfolio_preferences: string[];
   allocated_portfolio: string | null;
+  answers: FormAnswer[];
   created_at: string;
 }
 
@@ -39,8 +40,23 @@ export interface EbRowData {
   committee_preference: string | null;
   experience: string | null;
   motivation: string | null;
+  answers: FormAnswer[];
   status: ApplicationStatus;
   created_at: string;
+}
+
+function Answers({ answers }: { answers: FormAnswer[] }) {
+  if (!answers?.length) return null;
+  return (
+    <dl className="mt-2 space-y-1">
+      {answers.map((a, i) => (
+        <div key={i}>
+          <dt className="font-medium text-ink/80">{a.label}</dt>
+          <dd className="whitespace-pre-wrap">{a.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 const TRIAGE: ApplicationStatus[] = ["pending", "shortlisted", "accepted", "waitlisted", "rejected"];
@@ -179,6 +195,7 @@ function DelegateRow({
         <details className="mt-2 text-xs text-ink/70">
           <summary className="cursor-pointer text-primary">Experience</summary>
           <p className="mt-1 whitespace-pre-wrap">{app.experience ?? "None provided."}</p>
+          <Answers answers={app.answers} />
         </details>
       </td>
       <td className="p-4 text-xs text-ink/70">
@@ -318,6 +335,7 @@ function EbRow({ app, eventSlug }: { app: EbRowData; eventSlug: string }) {
           <summary className="cursor-pointer text-primary">Experience and motivation</summary>
           <p className="mt-1 whitespace-pre-wrap">{app.experience}</p>
           <p className="mt-2 whitespace-pre-wrap">{app.motivation}</p>
+          <Answers answers={app.answers} />
         </details>
       </td>
       <td className="w-44 p-4">
