@@ -94,6 +94,7 @@ export function Footer() {
 
       <div className="border-t border-[#255A91] bg-[#072240] px-6 py-4 font-sans text-[13px] font-medium tracking-[0.02em] text-[#9CC5F0] md:px-10 lg:px-14">
         <p>© {new Date().getFullYear()} Legacy MUN Society // Legacy School Bangalore</p>
+        <p className="text-sm text-neutral-500"> Built by Aryamann Reet, and Taruver Sirsi </p>
       </div>
     </footer>
   );
