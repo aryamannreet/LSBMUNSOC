@@ -367,7 +367,7 @@ function MenuEditor({ rows, onStatus, onSaved }: SectionProps<SocietySetting>) {
               ...f.modules,
               {
                 id: `custom-${Math.random().toString(36).slice(2, 8)}`,
-                label: "new link",
+                label: "New Link",
                 href: "/",
                 visible: true,
                 sublinks: [],

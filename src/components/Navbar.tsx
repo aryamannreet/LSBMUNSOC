@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X , ArrowUpRight} from "lucide-react";
+import { titleCase } from "@/lib/title-case";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -122,7 +123,7 @@ function isActive(pathname: string, href: string) {
 }
 
 export function Navbar({
-  modules = DEFAULT_MODULES,
+  modules: rawModules = DEFAULT_MODULES,
   registerHref = "/conferences",
   registerLabel = "Register Now",
 }: {
@@ -130,6 +131,13 @@ export function Navbar({
   registerHref?: string;
   registerLabel?: string;
 }) {
+  // Every menu label (not the register button) is title-cased at render time,
+  // so stored or database-driven lowercase values are corrected automatically.
+  const modules = rawModules.map((m) => ({
+    ...m,
+    label: titleCase(m.label),
+    sublinks: m.sublinks.map((s) => ({ ...s, label: titleCase(s.label) })),
+  }));
   const pathname = usePathname();
   const reduce = useReducedMotion() ?? false;
   const [openAt, setOpenAt] = useState<string | null>(null);

@@ -78,7 +78,7 @@ export function parseNavConfig(raw: unknown): NavConfig {
       .slice(0, MAX_NAV_SUBLINKS);
     modules.push({
       id,
-      label: text(m.label, def?.label ?? "link"),
+      label: text(m.label, def?.label ?? "Link"),
       href: safeHref(m.href, def?.href ?? "/"),
       visible: m.visible !== false,
       sublinks,
