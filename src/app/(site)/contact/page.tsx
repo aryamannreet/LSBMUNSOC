@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import MaskedHeading from "@/components/motion/EditorialMotion";
+import { PageHero } from "@/components/hub/PageHero";
+import { Reveal } from "@/components/motion/HomeMotion";
 import { EVENT_TYPE_LABEL } from "@/lib/format";
 import type { Event, Json } from "@/types/database";
 import { InquiryForm } from "./InquiryForm";
@@ -77,8 +78,12 @@ async function QuickLaunch() {
   const links = [...eventLinks, ...readExtraLinks(linksRes.data?.value)];
 
   return (
-      <section aria-labelledby="quick-launch" className="mt-14">
-        <h2 id="quick-launch" className="meta-mono mb-4 text-ink/60">
+      <section
+        aria-labelledby="quick-launch"
+        className="w-full border-t border-[#255A91] bg-[#072240] px-5 py-12 sm:px-8 lg:px-14 lg:py-16"
+      >
+        <div className="mx-auto w-full max-w-[1680px]">
+        <h2 id="quick-launch" className="mb-6 font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
           Quick launch
         </h2>
         {links.length > 0 ? (
@@ -86,15 +91,15 @@ async function QuickLaunch() {
             {links.map((l) => {
               const inner = (
                 <>
-                  <span className="meta-mono text-ink/50">{l.label}</span>
-                  <span className="mt-3 block font-serif text-xl font-bold text-primary">{l.title}</span>
+                  <span className="meta-mono text-[#9CC5F0]">{l.label}</span>
+                  <span className="mt-3 block font-serif text-xl font-normal text-[#EEF5FC]">{l.title}</span>
                   {l.description && (
-                    <span className="mt-2 block text-sm text-ink/70">{l.description}</span>
+                    <span className="mt-2 block text-sm text-[#C6DEF5]">{l.description}</span>
                   )}
                   <ArrowUpRight
                     size={18}
                     aria-hidden="true"
-                    className="mt-6 text-primary transition-transform duration-200 group-hover:translate-x-[3px] group-hover:-translate-y-[3px]"
+                    className="mt-6 text-[#EEF5FC] transition-transform duration-200 group-hover:translate-x-[3px] group-hover:-translate-y-[3px]"
                   />
                 </>
               );
@@ -105,12 +110,15 @@ async function QuickLaunch() {
                       href={l.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="surface-card group block h-full p-6"
+                      className="group block h-full border border-[#255A91] bg-[#0B335E] p-6 transition-colors duration-300 hover:bg-[#103E70]"
                     >
                       {inner}
                     </a>
                   ) : (
-                    <Link href={l.href} className="surface-card group block h-full p-6">
+                    <Link
+                      href={l.href}
+                      className="group block h-full border border-[#255A91] bg-[#0B335E] p-6 transition-colors duration-300 hover:bg-[#103E70]"
+                    >
                       {inner}
                     </Link>
                   )}
@@ -119,40 +127,44 @@ async function QuickLaunch() {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-ink/60">No registrations are open right now.</p>
+          <p className="text-sm text-[#9CC5F0]">No registrations are open right now.</p>
         )}
+        </div>
       </section>
   );
 }
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-14 md:px-8 md:py-20">
-      <p className="meta-mono mb-4 text-ink/60">Get in touch</p>
-      <MaskedHeading
-        as="h1"
-        lines={["Contact"]}
-        className="font-serif text-5xl font-bold text-primary md:text-6xl"
-      />
+    <main className="flex-1 bg-[#092C52] text-[#E8F1FA]">
+      <PageHero eyebrow="Get in touch" title="Contact" />
 
-      <Suspense fallback={<div className="mt-14 min-h-40" aria-busy="true" />}>
+      <Suspense fallback={<div className="min-h-40 border-t border-[#255A91]" aria-busy="true" />}>
         <QuickLaunch />
       </Suspense>
 
-      <section aria-labelledby="inquiry" className="mt-16 grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <h2 id="inquiry" className="font-serif text-3xl font-bold text-primary">
-            General inquiry
-          </h2>
-          <div className="accent-rule my-5 w-16" />
-          <p className="text-sm leading-relaxed text-ink/75">
-            Questions about membership, partnerships or hosting a delegation? Send us a note and
-            the secretariat will reply by email.
-          </p>
-        </div>
-        <div className="lg:col-span-8">
-          <InquiryForm />
-        </div>
+      <section
+        aria-labelledby="inquiry"
+        className="w-full border-t border-[#255A91] bg-[#0B335E] px-5 py-12 sm:px-8 lg:px-14 lg:py-16"
+      >
+        <Reveal className="mx-auto grid w-full max-w-[1680px] gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2
+              id="inquiry"
+              className="font-serif text-4xl font-normal tracking-[-0.02em] text-[#EEF5FC] sm:text-5xl"
+            >
+              General inquiry
+            </h2>
+            <div className="my-5 h-0.5 w-16 bg-[#88C64B]" />
+            <p className="text-sm leading-relaxed text-[#C6DEF5] md:text-base">
+              Questions about membership, partnerships or hosting a delegation? Send us a note and
+              the secretariat will reply by email.
+            </p>
+          </div>
+          <div className="lg:col-span-8">
+            <InquiryForm />
+          </div>
+        </Reveal>
       </section>
     </main>
   );

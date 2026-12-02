@@ -68,14 +68,14 @@ function Tabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(tab.value)}
             className={`relative py-3 text-sm font-medium transition-colors duration-200 ${
-              active ? "text-primary" : "text-ink/60 hover:text-ink"
+              active ? "text-[#EEF5FC]" : "text-[#9CC5F0] hover:text-[#EEF5FC]"
             }`}
           >
             {tab.label}
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                className="absolute inset-x-0 bottom-0 h-0.5 bg-[#88C64B]"
                 transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
               />
             )}
@@ -111,8 +111,8 @@ export function ConferenceDirectory({ events }: { events: DirectoryEvent[] }) {
   }, [selected]);
 
   return (
-    <div className="mt-12">
-      <div className="flex flex-col gap-2 border-b border-[#E2E8F0] md:flex-row md:items-end md:justify-between">
+    <div>
+      <div className="flex flex-col gap-2 border-b border-[#255A91] md:flex-row md:items-end md:justify-between">
         <Tabs tabs={TYPE_TABS} value={type} onChange={setType} layoutId="tab-type" label="Event type" />
         <Tabs tabs={TIME_TABS} value={time} onChange={setTime} layoutId="tab-time" label="Timeline" />
       </div>
@@ -129,14 +129,14 @@ export function ConferenceDirectory({ events }: { events: DirectoryEvent[] }) {
               transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE }}
             >
               <EventRow event={event} onOpen={() => setSelected(event)} />
-              <EditorialRule />
+              <EditorialRule tone="dark" />
             </motion.li>
           ))}
         </AnimatePresence>
       </motion.ul>
 
       {visible.length === 0 && (
-        <p className="py-16 text-center text-sm text-ink/60">
+        <p className="py-16 text-center text-sm text-[#9CC5F0]">
           No {time === "archive" ? "archived" : "upcoming"} events match this filter yet.
         </p>
       )}
@@ -146,7 +146,7 @@ export function ConferenceDirectory({ events }: { events: DirectoryEvent[] }) {
           <>
             <motion.div
               key="scrim"
-              className="fixed inset-0 z-[60] bg-[#0F172A]/30"
+              className="fixed inset-0 z-[60] bg-[#041224]/70"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -158,43 +158,43 @@ export function ConferenceDirectory({ events }: { events: DirectoryEvent[] }) {
               role="dialog"
               aria-modal="true"
               aria-label={selected.name}
-              className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col overflow-y-auto border-l border-[#E2E8F0] bg-white p-8"
+              className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col overflow-y-auto border-l border-[#255A91] bg-[#0B335E] p-8 text-[#E8F1FA]"
               initial={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
               transition={{ duration: reduce ? 0.15 : 0.5, ease: EASE }}
             >
               <div className="flex items-center justify-between">
-                <span className="meta-mono text-ink/60">
+                <span className="meta-mono text-[#9CC5F0]">
                   Delegation trip &middot; {EVENT_TYPE_LABEL[selected.type]}
                 </span>
                 <button
                   type="button"
                   aria-label="Close details"
-                  className="-mr-2 p-2 text-ink"
+                  className="-mr-2 p-2 text-[#EEF5FC]"
                   onClick={() => setSelected(null)}
                 >
                   <X size={20} />
                 </button>
               </div>
-              <div className="accent-rule my-5" />
-              <h2 className="font-serif text-3xl font-bold text-primary">{selected.name}</h2>
+              <div className="my-5 h-0.5 w-16 bg-[#88C64B]" />
+              <h2 className="font-serif text-3xl font-normal text-[#EEF5FC]">{selected.name}</h2>
               {selected.tagline && (
-                <p className="mt-2 font-serif text-lg italic text-ink/80">{selected.tagline}</p>
+                <p className="mt-2 font-serif text-lg italic text-[#B8D8F8]">{selected.tagline}</p>
               )}
               {selected.description && (
-                <p className="mt-4 text-sm leading-relaxed text-ink/75">{selected.description}</p>
+                <p className="mt-4 text-sm leading-relaxed text-[#C6DEF5]">{selected.description}</p>
               )}
-              <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[#E2E8F0] pt-5">
+              <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-5">
                 <div>
-                  <dt className="meta-mono text-ink/50">Dates</dt>
-                  <dd className="mt-1 text-sm font-medium">
+                  <dt className="meta-mono text-[#9CC5F0]">Dates</dt>
+                  <dd className="mt-1 text-sm font-medium text-[#EEF5FC]">
                     {formatDateRange(selected.start_date, selected.end_date)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="meta-mono text-ink/50">Venue</dt>
-                  <dd className="mt-1 text-sm font-medium">{selected.venue ?? "To be announced"}</dd>
+                  <dt className="meta-mono text-[#9CC5F0]">Venue</dt>
+                  <dd className="mt-1 text-sm font-medium text-[#EEF5FC]">{selected.venue ?? "To be announced"}</dd>
                 </div>
               </dl>
               {selected.external_url ? (
@@ -202,7 +202,7 @@ export function ConferenceDirectory({ events }: { events: DirectoryEvent[] }) {
                   href={selected.external_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-8 inline-flex items-center justify-center gap-2 border border-primary bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity duration-200 hover:opacity-90"
+                  className="group mt-8 inline-flex items-center justify-center gap-2 rounded-sm bg-[#EEF5FC] px-6 py-3 text-sm font-semibold text-[#092C52] transition-colors duration-200 hover:bg-[#D5E7FA]"
                 >
                   Register on the organizer&apos;s site
                   <ArrowUpRight
@@ -211,7 +211,7 @@ export function ConferenceDirectory({ events }: { events: DirectoryEvent[] }) {
                   />
                 </a>
               ) : (
-                <p className="mt-8 text-sm text-ink/60">
+                <p className="mt-8 text-sm text-[#9CC5F0]">
                   External registration link not published yet.
                 </p>
               )}
@@ -225,24 +225,24 @@ export function ConferenceDirectory({ events }: { events: DirectoryEvent[] }) {
 
 function EventRow({ event, onOpen }: { event: DirectoryEvent; onOpen: () => void }) {
   const body = (
-    <div className="grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-8">
+    <div className="-mx-3 grid gap-3 px-3 py-8 transition-colors duration-300 group-hover:bg-white/[0.035] md:grid-cols-12 md:items-baseline md:gap-8">
       <div className="md:col-span-3">
-        <p className="meta-mono text-ink/60">{formatDateRange(event.start_date, event.end_date)}</p>
-        <p className="meta-mono mt-2 text-ink/50">{EVENT_TYPE_LABEL[event.type]}</p>
+        <p className="meta-mono text-[#9CC5F0]">{formatDateRange(event.start_date, event.end_date)}</p>
+        <p className="meta-mono mt-2 text-[#9CC5F0]/80">{EVENT_TYPE_LABEL[event.type]}</p>
       </div>
       <div className="md:col-span-7">
-        <h3 className="font-serif text-2xl font-bold text-primary md:text-3xl">{event.name}</h3>
-        {event.tagline && <p className="mt-2 text-sm text-ink/75">{event.tagline}</p>}
-        <p className="meta-mono mt-3 text-ink/50">
+        <h3 className="font-serif text-2xl font-normal text-[#EEF5FC] md:text-3xl">{event.name}</h3>
+        {event.tagline && <p className="mt-2 text-sm text-[#C6DEF5]">{event.tagline}</p>}
+        <p className="meta-mono mt-3 text-[#9CC5F0]/80">
           {event.is_external ? "External delegation" : "Hosted by Legacy"}
           {event.venue ? ` · ${event.venue}` : ""}
         </p>
       </div>
       <div className="flex items-center justify-between gap-3 md:col-span-2 md:justify-end">
-        {event.registration_open && !event.archived && <LiveDot label="Open" />}
+        {event.registration_open && !event.archived && <LiveDot label="Open" tone="dark" />}
         <ArrowUpRight
           size={20}
-          className="text-primary transition-transform duration-200 group-hover:translate-x-[3px] group-hover:-translate-y-[3px]"
+          className="text-[#EEF5FC] transition-transform duration-200 group-hover:translate-x-[3px] group-hover:-translate-y-[3px]"
           aria-hidden="true"
         />
       </div>

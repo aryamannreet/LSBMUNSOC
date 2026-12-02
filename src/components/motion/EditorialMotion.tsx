@@ -76,10 +76,12 @@ export default function MaskedHeading({ lines, as = "h2", className, lineClassNa
 interface EditorialRuleProps {
   /** `hairline`: 1px #E2E8F0. `accent`: 2px #689F38. */
   variant?: "hairline" | "accent";
+  /** `dark` swaps the hairline for the navy-band border color used on hub pages. */
+  tone?: "light" | "dark";
   className?: string;
 }
 
-export function EditorialRule({ variant = "hairline", className }: EditorialRuleProps) {
+export function EditorialRule({ variant = "hairline", tone = "light", className }: EditorialRuleProps) {
   const reduce = useReducedMotion() ?? false;
   const accent = variant === "accent";
   const transition: Transition = { duration: reduce ? 0 : 0.9, ease: EASE };
@@ -93,7 +95,9 @@ export function EditorialRule({ variant = "hairline", className }: EditorialRule
         height: accent ? 2 : 1,
         backgroundColor: accent
           ? "var(--theme-accent, #689F38)"
-          : "var(--theme-border, #E2E8F0)",
+          : tone === "dark"
+            ? "#255A91"
+            : "var(--theme-border, #E2E8F0)",
       }}
       initial={{ scaleX: reduce ? 1 : 0 }}
       whileInView={{ scaleX: 1 }}

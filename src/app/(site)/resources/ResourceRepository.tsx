@@ -58,24 +58,24 @@ export function ResourceRepository({ resources }: { resources: RepoResource[] })
   }, [resources, query, filter]);
 
   return (
-    <div className="mt-12">
+    <div>
       <label className="relative block">
         <span className="sr-only">Search documents</span>
         <Search
           size={18}
           aria-hidden="true"
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/50"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9CC5F0]"
         />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by title, code or description"
-          className="w-full border border-[#E2E8F0] bg-white py-3 pl-11 pr-4 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-ink/40 focus:border-primary"
+          className="w-full rounded-sm border border-[#255A91] bg-[#0B335E] py-3 pl-11 pr-4 text-sm text-[#EEF5FC] outline-none transition-colors duration-200 placeholder:text-[#9CC5F0]/70 focus:border-[#88C64B]"
         />
       </label>
 
-      <div role="tablist" aria-label="Category" className="mt-4 flex flex-wrap gap-x-6 border-b border-[#E2E8F0]">
+      <div role="tablist" aria-label="Category" className="mt-4 flex flex-wrap gap-x-6 border-b border-[#255A91]">
         {FILTERS.map((f) => {
           const active = f.value === filter;
           return (
@@ -86,14 +86,14 @@ export function ResourceRepository({ resources }: { resources: RepoResource[] })
               aria-selected={active}
               onClick={() => setFilter(f.value)}
               className={`relative py-3 text-sm font-medium transition-colors duration-200 ${
-                active ? "text-primary" : "text-ink/60 hover:text-ink"
+                active ? "text-[#EEF5FC]" : "text-[#9CC5F0] hover:text-[#EEF5FC]"
               }`}
             >
               {f.label}
               {active && (
                 <motion.span
                   layoutId="resource-tab"
-                  className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                  className="absolute inset-x-0 bottom-0 h-0.5 bg-[#88C64B]"
                   transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
                 />
               )}
@@ -117,20 +117,20 @@ export function ResourceRepository({ resources }: { resources: RepoResource[] })
                 href={r.file_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group grid gap-2 py-6 md:grid-cols-12 md:items-baseline md:gap-8"
+                className="group -mx-3 grid gap-2 px-3 py-6 transition-colors duration-300 hover:bg-white/[0.035] md:grid-cols-12 md:items-baseline md:gap-8"
               >
-                <span className="meta-mono text-ink/60 md:col-span-2">{r.doc_code}</span>
+                <span className="meta-mono text-[#9CC5F0] md:col-span-2">{r.doc_code}</span>
                 <span className="md:col-span-6">
-                  <span className="block font-serif text-xl font-bold text-primary">{r.title}</span>
+                  <span className="block font-serif text-xl font-normal text-[#EEF5FC]">{r.title}</span>
                   {r.description && (
-                    <span className="mt-1 block text-sm text-ink/70">{r.description}</span>
+                    <span className="mt-1 block text-sm text-[#C6DEF5]">{r.description}</span>
                   )}
                 </span>
-                <span className="meta-mono text-ink/50 md:col-span-2">
+                <span className="meta-mono text-[#9CC5F0]/80 md:col-span-2">
                   {CATEGORY_LABEL[r.category]}
                   <span className="mt-1 block">Updated {formatDate(r.updated_at)}</span>
                 </span>
-                <span className="flex items-center gap-1 text-sm font-semibold text-primary md:col-span-2 md:justify-end">
+                <span className="flex items-center gap-1 text-sm font-semibold text-[#EEF5FC] md:col-span-2 md:justify-end">
                   Download
                   <ArrowUpRight
                     size={16}
@@ -139,14 +139,14 @@ export function ResourceRepository({ resources }: { resources: RepoResource[] })
                   />
                 </span>
               </a>
-              <EditorialRule />
+              <EditorialRule tone="dark" />
             </motion.li>
           ))}
         </AnimatePresence>
       </ul>
 
       {visible.length === 0 && (
-        <p className="py-16 text-center text-sm text-ink/60">No documents match your search.</p>
+        <p className="py-16 text-center text-sm text-[#9CC5F0]">No documents match your search.</p>
       )}
     </div>
   );

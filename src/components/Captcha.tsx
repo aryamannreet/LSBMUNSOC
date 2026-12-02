@@ -41,7 +41,13 @@ function loadScript(): Promise<void> {
  * the widget is reset every time a submission comes back.
  * Renders nothing when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is unset (local dev).
  */
-export function Captcha({ resetSignal }: { resetSignal?: unknown }) {
+export function Captcha({
+  resetSignal,
+  theme = "light",
+}: {
+  resetSignal?: unknown;
+  theme?: "light" | "dark";
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
 
@@ -52,7 +58,7 @@ export function Captcha({ resetSignal }: { resetSignal?: unknown }) {
     loadScript()
       .then(() => {
         if (cancelled || !window.turnstile) return;
-        widgetId.current = window.turnstile.render(el, { sitekey: SITE_KEY, theme: "light" });
+        widgetId.current = window.turnstile.render(el, { sitekey: SITE_KEY, theme });
       })
       .catch(() => {});
     return () => {
@@ -60,7 +66,7 @@ export function Captcha({ resetSignal }: { resetSignal?: unknown }) {
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
     };
-  }, []);
+  }, [theme]);
 
   useEffect(() => {
     if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);

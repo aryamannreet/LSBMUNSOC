@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import MaskedHeading from "@/components/motion/EditorialMotion";
+import { PageHero } from "@/components/hub/PageHero";
 import { ResourceRepository, type RepoResource } from "./ResourceRepository";
 import type { Resource } from "@/types/database";
 
@@ -42,20 +42,19 @@ async function ResourceList() {
 
 export default function ResourcesPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-14 md:px-8 md:py-20">
-      <p className="meta-mono mb-4 text-ink/60">Repository</p>
-      <MaskedHeading
-        as="h1"
-        lines={["Delegate Resources"]}
-        className="font-serif text-5xl font-bold text-primary md:text-6xl"
+    <main className="flex-1 bg-[#092C52] text-[#E8F1FA]">
+      <PageHero
+        eyebrow="Repository"
+        title="Delegate Resources"
+        description="Procedure, guides and sample papers. Search by title or document code, or filter by category."
       />
-      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/80">
-        Procedure, guides and sample papers. Search by title or document code, or filter by
-        category.
-      </p>
-      <Suspense fallback={<div className="mt-12 min-h-[40vh]" aria-busy="true" />}>
-        <ResourceList />
-      </Suspense>
+      <section className="w-full border-t border-[#255A91] bg-[#072240] px-5 py-12 sm:px-8 lg:px-14 lg:py-16">
+        <div className="mx-auto w-full max-w-[1680px]">
+          <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}>
+            <ResourceList />
+          </Suspense>
+        </div>
+      </section>
     </main>
   );
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { eventJsonLd } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
-import MaskedHeading from "@/components/motion/EditorialMotion";
+import { PageHero } from "@/components/hub/PageHero";
 import { ConferenceDirectory, type DirectoryEvent } from "./ConferenceDirectory";
 import type { Event } from "@/types/database";
 
@@ -51,20 +51,19 @@ async function ConferenceList() {
 
 export default function ConferencesPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-14 md:px-8 md:py-20">
-      <p className="meta-mono mb-4 text-ink/60">Directory</p>
-      <MaskedHeading
-        as="h1"
-        lines={["Conferences"]}
-        className="font-serif text-5xl font-bold text-primary md:text-6xl"
+    <main className="flex-1 bg-[#092C52] text-[#E8F1FA]">
+      <PageHero
+        eyebrow="Directory"
+        title="Conferences"
+        description="Conferences we host at Legacy School Bangalore, and delegation trips to events run by other institutions."
       />
-      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/80">
-        Conferences we host at Legacy School Bangalore, and delegation trips to events run by
-        other institutions.
-      </p>
-      <Suspense fallback={<div className="mt-12 min-h-[40vh]" aria-busy="true" />}>
-        <ConferenceList />
-      </Suspense>
+      <section className="w-full border-t border-[#255A91] bg-[#072240] px-5 py-12 sm:px-8 lg:px-14 lg:py-16">
+        <div className="mx-auto w-full max-w-[1680px]">
+          <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}>
+            <ConferenceList />
+          </Suspense>
+        </div>
+      </section>
     </main>
   );
 }
