@@ -1,5 +1,6 @@
 "use server";
 
+import { CAPTCHA_ERROR, verifyCaptcha } from "@/lib/captcha";
 import { createClient } from "@/lib/supabase/server";
 import type { EbPosition } from "@/types/database";
 
@@ -40,6 +41,8 @@ export async function submitDelegateApplication(
   if (field(fd, "website")) {
     return { status: "success", message: "Application received." };
   }
+
+  if (!(await verifyCaptcha(fd))) return { status: "error", message: CAPTCHA_ERROR };
 
   const fullName = field(fd, "full_name");
   const email = field(fd, "email");
@@ -147,6 +150,8 @@ export async function submitEbApplication(
   if (field(fd, "website")) {
     return { status: "success", message: "Application received." };
   }
+
+  if (!(await verifyCaptcha(fd))) return { status: "error", message: CAPTCHA_ERROR };
 
   const fullName = field(fd, "full_name");
   const email = field(fd, "email");

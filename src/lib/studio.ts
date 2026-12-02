@@ -259,7 +259,7 @@ export const BLOCK_DEFS: BlockDef[] = [
         key: "css",
         label: "CSS",
         kind: "code",
-        hint: "Scoped to this block. url(), @import and @font-face are stripped.",
+        hint: "Scoped to this block: write plain rules and optional @media. url(), @import, @font-face, @keyframes and nested rules are stripped.",
       },
     ],
     defaults: () => ({ html: "<p>Custom content</p>", css: "" }),

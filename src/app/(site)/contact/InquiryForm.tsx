@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Captcha } from "@/components/Captcha";
 import { EditorialButton } from "@/components/motion/EditorialMotion";
 import { submitInquiry, type InquiryState } from "./actions";
 
@@ -59,6 +60,8 @@ export function InquiryForm() {
           <span className="mt-1 block text-xs text-red-700">{state.fieldErrors.message}</span>
         )}
       </label>
+
+      <Captcha resetSignal={pending} />
 
       <p aria-live="polite" className="min-h-5 text-sm text-red-700">
         {state.status === "error" ? state.message : ""}

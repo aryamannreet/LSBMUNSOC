@@ -1,5 +1,6 @@
 "use server";
 
+import { CAPTCHA_ERROR, verifyCaptcha } from "@/lib/captcha";
 import { createClient } from "@/lib/supabase/server";
 
 export interface InquiryState {
@@ -23,6 +24,8 @@ export async function submitInquiry(
   if (field(formData, "website")) {
     return { status: "success", message: "Thank you. We will be in touch." };
   }
+
+  if (!(await verifyCaptcha(formData))) return { status: "error", message: CAPTCHA_ERROR };
 
   const name = field(formData, "name");
   const email = field(formData, "email");

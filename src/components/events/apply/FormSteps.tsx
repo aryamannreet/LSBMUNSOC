@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { Captcha } from "@/components/Captcha";
 import { EditorialButton } from "@/components/motion/EditorialMotion";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -98,6 +99,13 @@ export function FormSteps({ action, steps, pending, error, submitLabel, eventSlu
           <div className="mt-8 space-y-6">{s.content}</div>
         </motion.div>
       ))}
+
+      {/* Mounted on the last step only, so the token is fresh at submit time. */}
+      {last && (
+        <div className="mt-8">
+          <Captcha resetSignal={pending} />
+        </div>
+      )}
 
       <p aria-live="polite" className="mt-6 min-h-5 text-sm text-red-700">
         {error}
