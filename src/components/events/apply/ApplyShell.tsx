@@ -15,7 +15,7 @@ export function ApplyShell({
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12 md:py-20">
       <p className="meta-mono text-ink/60">{eyebrow}</p>
-      <h1 className="mt-3 font-serif text-4xl font-bold text-primary md:text-5xl">{title}</h1>
+      <h1 className="mt-3 font-serif text-4xl font-normal text-primary md:text-5xl">{title}</h1>
       <div className="accent-rule my-6 w-16" />
       <p className="mb-10 max-w-xl text-sm leading-relaxed text-ink/75">{intro}</p>
       {children}
@@ -35,7 +35,7 @@ export function ClosedBanner({
   return (
     <div role="status" className="surface-card p-8 md:p-10">
       <p className="meta-mono text-ink/60">Closed</p>
-      <h2 className="mt-2 font-serif text-2xl font-bold text-primary">{title}</h2>
+      <h2 className="mt-2 font-serif text-2xl font-normal text-primary">{title}</h2>
       <p className="mt-2 text-sm text-ink/75">{message}</p>
       <Link
         href={backHref}

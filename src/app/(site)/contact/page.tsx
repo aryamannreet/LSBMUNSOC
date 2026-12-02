@@ -83,7 +83,7 @@ async function QuickLaunch() {
         className="w-full border-t border-[#255A91] bg-[#072240] px-5 py-12 sm:px-8 lg:px-14 lg:py-16"
       >
         <div className="mx-auto w-full max-w-[1680px]">
-        <h2 id="quick-launch" className="mb-6 font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
+        <h2 id="quick-launch" className="mb-6 font-sans text-[13px] font-medium tracking-[0.02em] text-[#B5E582]">
           Quick launch
         </h2>
         {links.length > 0 ? (

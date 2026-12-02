@@ -100,7 +100,7 @@ export function EventSubNav({
           <span aria-hidden="true" className="hidden h-5 w-px bg-hairline sm:block" />
           <Link
             href={homeHref}
-            className="hidden truncate font-serif text-lg font-bold text-primary sm:block"
+            className="hidden truncate font-serif text-lg font-normal text-primary sm:block"
           >
             {eventName}
           </Link>
@@ -192,7 +192,7 @@ export function EventSubNav({
             transition={{ duration: reduce ? 0 : 0.25, ease: EASE }}
           >
             <div className="space-y-1 px-5 py-4">
-              <p className="font-serif text-lg font-bold text-primary">{eventName}</p>
+              <p className="font-serif text-lg font-normal text-primary">{eventName}</p>
               {links.map((l) => (
                 <Link
                   key={l.href}

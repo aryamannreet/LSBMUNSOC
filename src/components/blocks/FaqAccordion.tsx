@@ -39,7 +39,7 @@ export function FaqAccordion({ items, columnsClass }: Props) {
                 className="flex w-full items-start justify-between gap-6 py-5 text-left"
               >
                 <span
-                  className="font-serif text-xl font-bold leading-snug transition-colors duration-200"
+                  className="font-serif text-xl font-normal leading-snug transition-colors duration-200"
                   style={{ color: isOpen ? "var(--theme-primary)" : undefined }}
                 >
                   {item.question}

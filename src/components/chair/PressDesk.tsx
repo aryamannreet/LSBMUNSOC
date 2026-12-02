@@ -167,7 +167,7 @@ export function PressDesk({ assignments, committees, initialArticles }: Props) {
     <div className="space-y-8">
       <form onSubmit={save} className="surface-card space-y-4 p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl font-bold text-primary">
+          <h2 className="font-serif text-2xl font-normal text-primary">
             {editingId ? "Edit piece" : "New piece"}
           </h2>
           {editingId && (
@@ -308,7 +308,7 @@ export function PressDesk({ assignments, committees, initialArticles }: Props) {
       </form>
 
       <section aria-labelledby="press-mine">
-        <h2 id="press-mine" className="font-serif text-xl font-bold text-primary">Your pieces</h2>
+        <h2 id="press-mine" className="font-serif text-xl font-normal text-primary">Your pieces</h2>
         {articles.length === 0 ? (
           <p className="mt-3 text-sm text-ink/60">Nothing yet.</p>
         ) : (

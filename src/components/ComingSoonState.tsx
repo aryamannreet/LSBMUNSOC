@@ -38,7 +38,7 @@ export function ComingSoonState({
         <p
           className={
             dark
-              ? "font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]"
+              ? "font-sans text-[13px] font-medium tracking-[0.02em] text-[#B5E582]"
               : "meta-mono text-ink/60"
           }
         >

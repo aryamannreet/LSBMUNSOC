@@ -51,7 +51,7 @@ export function SpeakersQueue({
   return (
     <section aria-labelledby="queue-heading" className="surface-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="queue-heading" className="font-serif text-2xl font-bold text-primary">
+        <h2 id="queue-heading" className="font-serif text-2xl font-normal text-primary">
           Speakers&apos; queue
         </h2>
         <Btn onClick={onOpenLeaderboard}>History &amp; leaderboard</Btn>

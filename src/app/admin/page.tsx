@@ -48,7 +48,7 @@ function ActionCard({
             className="text-ink/30 transition-colors duration-200 group-hover:text-primary"
           />
         </div>
-        <p className="mt-3 font-serif text-xl font-bold text-primary">{title}</p>
+        <p className="mt-3 font-serif text-xl font-normal text-primary">{title}</p>
         {note && <p className="mt-1 text-sm text-ink/65">{note}</p>}
       </div>
       <div className="mt-5 h-0.5 w-8 bg-accent transition-all duration-200 group-hover:w-16" />

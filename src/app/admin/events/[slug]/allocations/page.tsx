@@ -41,7 +41,7 @@ function Notice({ title, message }: { title: string; message: string }) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-20">
       <div role="status" className="surface-card p-8">
-        <h1 className="font-serif text-2xl font-bold text-primary">{title}</h1>
+        <h1 className="font-serif text-2xl font-normal text-primary">{title}</h1>
         <p className="mt-2 text-sm text-ink/75">{message}</p>
       </div>
     </main>

@@ -137,7 +137,7 @@ export function LeaderboardSlideOver({ open, onClose, committeeId, committeeName
             <header className="flex items-start justify-between gap-3 border-b-hairline bg-card px-5 py-4">
               <div>
                 <p className="meta-mono text-ink/60">{committeeName}</p>
-                <h2 className="font-serif text-2xl font-bold text-primary">Speaker history</h2>
+                <h2 className="font-serif text-2xl font-normal text-primary">Speaker history</h2>
               </div>
               <div className="flex gap-2">
                 <Btn onClick={exportCsv} disabled={logs.length === 0}>

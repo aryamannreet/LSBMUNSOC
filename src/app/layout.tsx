@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Gloock, Schibsted_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+// Gloock ships a single weight (400): never apply font-bold to it.
+const gloock = Gloock({
+  weight: "400",
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-gloock",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-schibsted",
   display: "swap",
 });
 
@@ -39,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
+      className={`${gloock.variable} ${schibsted.variable} ${ibmPlexMono.variable}`}
     >
       <body className="min-h-screen bg-[#092C52] font-sans text-[#E8F1FA] antialiased selection:bg-[#689F38] selection:text-[#072240]">
         {children}

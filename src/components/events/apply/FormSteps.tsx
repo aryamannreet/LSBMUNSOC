@@ -97,7 +97,7 @@ export function FormSteps({ action, steps, pending, error, submitLabel, eventSlu
           animate={i === step ? { opacity: 1, y: 0 } : { opacity: 0, y: reduce ? 0 : 12 }}
           transition={{ duration: reduce ? 0.01 : 0.5, ease: EASE }}
         >
-          <h2 className="font-serif text-2xl font-bold text-primary md:text-3xl">{s.title}</h2>
+          <h2 className="font-serif text-2xl font-normal text-primary md:text-3xl">{s.title}</h2>
           <p className="mt-2 max-w-xl text-sm text-ink/70">{s.blurb}</p>
           <div className="mt-8 space-y-6">{s.content}</div>
         </motion.div>
@@ -149,7 +149,7 @@ export function ApplicationSuccess({ title, message }: { title: string; message:
   return (
     <div role="status" className="surface-card p-8 md:p-10">
       <div className="accent-rule mb-5" />
-      <h2 className="font-serif text-2xl font-bold text-primary">{title}</h2>
+      <h2 className="font-serif text-2xl font-normal text-primary">{title}</h2>
       <p className="mt-2 text-sm text-ink/75">{message}</p>
     </div>
   );

@@ -19,7 +19,8 @@
   --color-card: var(--theme-card);
   --color-danger: var(--admin-danger, #b42318);
   --color-on-primary: var(--admin-on-primary, #ffffff);
-  --font-sans: var(--font-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-schibsted), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-serif: var(--font-gloock), Georgia, serif;
   --font-mono: var(--font-mono), "IBM Plex Mono", monospace;
 
   /* Zero drop-shadow defaults: elevation comes from borders. */
@@ -47,15 +48,26 @@ html {
 body {
   background: var(--theme-bg, #f9f8f6);
   color: var(--theme-text, #0f172a);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-schibsted), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-serif), Georgia, serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-gloock), Georgia, serif;
+  font-weight: 400; /* Gloock has one weight: avoid faux bold */
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
 }
 
 /* Metadata / codes / timers */

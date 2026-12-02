@@ -40,7 +40,7 @@ function MemberCard({ member, horizontal }: { member: Member; horizontal: boolea
           <div
             role="img"
             aria-label={member.name}
-            className="flex items-center justify-center font-serif text-5xl font-bold"
+            className="flex items-center justify-center font-serif text-5xl font-normal"
             style={{
               background: "color-mix(in srgb, var(--theme-primary) 8%, var(--theme-card))",
               color: "var(--theme-primary)",
@@ -51,7 +51,7 @@ function MemberCard({ member, horizontal }: { member: Member; horizontal: boolea
         )}
       </PortraitFrame>
       <div className="p-5">
-        <h3 className="font-serif text-xl font-bold text-ink">{member.name}</h3>
+        <h3 className="font-serif text-xl font-normal text-ink">{member.name}</h3>
         <p className="meta-mono mt-1" style={{ color: "var(--theme-primary)" }}>
           {member.role}
         </p>

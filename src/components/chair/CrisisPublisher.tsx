@@ -81,7 +81,7 @@ export function CrisisPublisher({ committeeId, userId, initial }: Props) {
   return (
     <div className="space-y-8">
       <form onSubmit={publish} className="surface-card space-y-4 p-5">
-        <h2 className="font-serif text-2xl font-bold text-primary">Publish update</h2>
+        <h2 className="font-serif text-2xl font-normal text-primary">Publish update</h2>
         <div className="accent-rule w-12" />
 
         <fieldset>
@@ -147,7 +147,7 @@ export function CrisisPublisher({ committeeId, userId, initial }: Props) {
       </form>
 
       <section aria-labelledby="crisis-history">
-        <h2 id="crisis-history" className="font-serif text-xl font-bold text-primary">
+        <h2 id="crisis-history" className="font-serif text-xl font-normal text-primary">
           Published updates
         </h2>
         {updates.length === 0 ? (

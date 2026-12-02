@@ -132,7 +132,7 @@ function EntryBody({ entry, stacked = false }: { entry: TimelineEntry; stacked?:
     <div className={stacked ? "" : "md:grid md:grid-cols-[120px_1fr] md:gap-6"}>
       <p className="meta-mono text-ink/60">{entry.time}</p>
       <div className={stacked ? "mt-3" : "mt-1 md:mt-0"}>
-        <h3 className="font-serif text-xl font-bold leading-snug text-ink">{entry.title}</h3>
+        <h3 className="font-serif text-xl font-normal leading-snug text-ink">{entry.title}</h3>
         {entry.description && (
           <p className="mt-2 text-sm leading-relaxed text-ink/75">{entry.description}</p>
         )}

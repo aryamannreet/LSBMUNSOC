@@ -74,7 +74,7 @@ export function CrisisLiveFeed({ committeeId, initial, heading = "Crisis feed" }
     <section aria-labelledby="crisis-feed-heading" className="py-12 md:py-16">
       <div className="mx-auto w-full max-w-4xl px-5 md:px-8">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="crisis-feed-heading" className="font-serif text-3xl font-bold text-primary">
+          <h2 id="crisis-feed-heading" className="font-serif text-3xl font-normal text-primary">
             {heading}
           </h2>
           <span className="meta-mono inline-flex items-center gap-2 text-ink">
@@ -119,7 +119,7 @@ export function CrisisLiveFeed({ committeeId, initial, heading = "Crisis feed" }
                     </span>
                     <time dateTime={u.published_at}>{timeFmt.format(new Date(u.published_at))} UTC</time>
                   </div>
-                  <h3 className="mt-2 font-serif text-xl font-bold text-ink">{u.title}</h3>
+                  <h3 className="mt-2 font-serif text-xl font-normal text-ink">{u.title}</h3>
                   <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/80">{u.body}</p>
                 </motion.li>
               ))}

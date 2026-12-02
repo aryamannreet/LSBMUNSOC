@@ -189,7 +189,7 @@ export function Navbar({
                       <li key={sub.label}>
                         <Link
                           href={sub.href}
-                          className="block truncate font-mono text-[11px] leading-tight tracking-[0.02em] text-[#9CC5F0] transition-colors hover:text-[#B5E582]"
+                          className="block truncate font-sans text-[13px] leading-tight text-[#9CC5F0] transition-colors hover:text-[#B5E582]"
                         >
                           {sub.label}
                         </Link>
@@ -205,7 +205,7 @@ export function Navbar({
         <div className="hidden self-stretch md:flex">
           <Link
             href={registerHref}
-            className="group flex h-full w-full shrink-0 items-center gap-2 border-l border-[#255A91] bg-[#EEF5FC] px-6 font-sans text-xs font-bold uppercase tracking-[0.1em] text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
+            className="group flex h-full w-full shrink-0 items-center gap-2 border-l border-[#255A91] bg-[#EEF5FC] px-6 font-sans text-[13px] font-semibold uppercase tracking-[0.08em] text-[#092C52] transition-colors hover:bg-[#D5E7FA]"
           >
             <span>{registerLabel}</span>
             <ArrowUpRight
@@ -267,7 +267,7 @@ export function Navbar({
                             key={sub.label}
                             href={sub.href}
                             onClick={() => setOpen(false)}
-                            className="font-mono text-xs text-[#9CC5F0] hover:text-[#B5E582]"
+                            className="font-sans text-sm text-[#9CC5F0] hover:text-[#B5E582]"
                           >
                             {sub.label}
                           </Link>

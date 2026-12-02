@@ -138,7 +138,7 @@ export function AgendaQuorumBar({
   return (
     <section aria-labelledby="agenda-heading" className="surface-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="agenda-heading" className="font-serif text-2xl font-bold text-primary">
+        <h2 id="agenda-heading" className="font-serif text-2xl font-normal text-primary">
           Agenda &amp; Quorum
         </h2>
         {session && (
@@ -231,7 +231,7 @@ export function AgendaQuorumBar({
       {/* Roll call */}
       <div className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-serif text-lg font-bold text-primary">Roll call</h3>
+          <h3 className="font-serif text-lg font-normal text-primary">Roll call</h3>
           {portfolios.length > 0 && (
             <div className="flex flex-wrap gap-2">
               <Btn onClick={() => onBulkAttendance("present_voting")}>All present &amp; voting</Btn>

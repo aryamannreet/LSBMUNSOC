@@ -80,7 +80,7 @@ export async function DocumentsGuidesBlock({
                     {r.doc_code ? `${r.doc_code} · ` : ""}
                     {CATEGORY_LABEL[r.category]}
                   </p>
-                  <h3 className="mt-2 font-serif text-xl font-bold leading-snug text-primary underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:decoration-[var(--theme-accent)]">
+                  <h3 className="mt-2 font-serif text-xl font-normal leading-snug text-primary underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:decoration-[var(--theme-accent)]">
                     {r.title}
                   </h3>
                   {r.description && (

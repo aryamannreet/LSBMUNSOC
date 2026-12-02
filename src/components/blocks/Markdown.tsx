@@ -60,11 +60,11 @@ export function renderMarkdown(source: string): ReactNode[] {
       const small = heading[1].length === 3;
       out.push(
         small ? (
-          <h4 key={k} className="mb-3 mt-8 font-serif text-xl font-bold text-ink">
+          <h4 key={k} className="mb-3 mt-8 font-serif text-xl font-normal text-ink">
             {renderInline(heading[2], k)}
           </h4>
         ) : (
-          <h3 key={k} className="mb-4 mt-10 font-serif text-2xl font-bold text-primary">
+          <h3 key={k} className="mb-4 mt-10 font-serif text-2xl font-normal text-primary">
             {renderInline(heading[2], k)}
           </h3>
         ),

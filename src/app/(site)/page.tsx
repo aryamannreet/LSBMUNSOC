@@ -98,12 +98,12 @@ async function HomeContent() {
         <div className="mx-auto grid w-full max-w-[1680px] grid-cols-1 px-5 pt-10 sm:px-8 sm:pt-14 lg:min-h-[inherit] lg:grid-cols-2 lg:items-stretch lg:px-14 lg:pt-16">
           <div className="relative z-10 flex flex-col justify-center pb-10 sm:pb-12 lg:py-16 lg:pr-10 xl:pr-16">
             <HeroFade>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B5E582] sm:text-xs">
+              <p className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#B5E582] sm:text-xs">
                 {hero.eyebrow}
               </p>
             </HeroFade>
             <HeroLines
-              className="mt-4 font-serif text-[clamp(2.25rem,10.5vw,3.75rem)] font-normal uppercase leading-[0.96] tracking-[-0.02em] text-[#EEF5FC] sm:mt-5 sm:text-[clamp(3rem,8vw,4.5rem)] lg:text-[clamp(3.25rem,5.2vw,5.5rem)]"
+              className="mt-4 font-serif text-[clamp(2.25rem,10.5vw,3.75rem)] font-normal leading-[1.02] tracking-[-0.015em] text-[#EEF5FC] sm:mt-5 sm:text-[clamp(3rem,8vw,4.5rem)] lg:text-[clamp(3.25rem,5.2vw,5.5rem)]"
               lines={[
                 { text: hero.line1 },
                 { text: hero.line2, className: "text-[#5DA8F0]" },
@@ -157,7 +157,7 @@ async function HomeContent() {
                     <LiveDot label="Registrations Open" />
                   </div>
                 )}
-                <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#9CC5F0]">
+                <span className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#9CC5F0]">
                   {EVENT_TYPE_LABEL[flagship.type]}
                 </span>
               </div>
@@ -180,7 +180,7 @@ async function HomeContent() {
             <div className="flex flex-col justify-between gap-8 border-t border-white/15 pt-8 lg:col-span-5 lg:border-t-0 lg:border-l lg:border-[#255A91] lg:pt-0 lg:pl-12">
               <dl className="grid grid-cols-2 gap-8">
                 <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#9CC5F0]">
+                  <dt className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#9CC5F0]">
                     Dates
                   </dt>
                   <dd className="mt-1.5 font-mono text-sm font-medium text-[#EEF5FC]">
@@ -188,7 +188,7 @@ async function HomeContent() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#9CC5F0]">
+                  <dt className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#9CC5F0]">
                     Venue
                   </dt>
                   <dd className="mt-1.5 font-mono text-sm font-medium text-[#EEF5FC]">
@@ -225,7 +225,7 @@ async function HomeContent() {
       >
         <Reveal className="flex flex-col justify-between gap-4 border-b border-[#255A91] px-6 py-9 md:flex-row md:items-end md:px-10 lg:px-14 lg:py-10">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
+            <p className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#B5E582]">
               {content.secretariat.eyebrow}
             </p>
             <h2
@@ -268,7 +268,7 @@ async function HomeContent() {
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col justify-between p-4">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9CC5F0]/75">
+                      <span className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#9CC5F0]/75">
                         Portrait pending
                       </span>
                       <span className="font-serif text-4xl font-normal tracking-[-0.02em] text-[#EEF5FC]/80">
@@ -281,7 +281,7 @@ async function HomeContent() {
                 <h3 className="mt-5 font-serif text-2xl font-normal tracking-[-0.02em] text-[#EEF5FC] sm:text-3xl">
                   {member.name}
                 </h3>
-                <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.08em] text-[#C6DEF5]">
+                <p className="mt-1.5 font-sans text-[13px] font-medium tracking-[0.02em] text-[#C6DEF5]">
                   {member.role}
                 </p>
               </div>
@@ -300,7 +300,7 @@ async function HomeContent() {
         <Reveal className="grid min-h-[480px] lg:min-h-[560px] lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-10 px-6 py-12 md:px-10 lg:col-span-5 lg:border-r lg:border-[#255A91] lg:px-14 lg:py-16">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
+              <p className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#B5E582]">
                 {campus.eyebrow}
               </p>
               <h2
@@ -318,7 +318,7 @@ async function HomeContent() {
             <div className="space-y-8">
               <dl className="border-t border-white/15 pt-6">
                 <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#9CC5F0]">
+                  <dt className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#9CC5F0]">
                     {campus.transit_label}
                   </dt>
                   <dd className="mt-1 font-mono text-xs font-medium text-[#EEF5FC]">

@@ -41,7 +41,7 @@ export async function PressFeed({ eventId, committeeId = null, heading = "Press"
   return (
     <section aria-labelledby="press-feed-heading" className="py-12 md:py-16">
       <div className="mx-auto w-full max-w-7xl px-5 md:px-8">
-        <h2 id="press-feed-heading" className="font-serif text-3xl font-bold text-primary md:text-4xl">
+        <h2 id="press-feed-heading" className="font-serif text-3xl font-normal text-primary md:text-4xl">
           {heading}
         </h2>
         <div className="accent-rule mt-4 w-12" />
@@ -69,7 +69,7 @@ export async function PressFeed({ eventId, committeeId = null, heading = "Press"
                     {a.kind === "caricature" ? "Caricature" : "Article"}
                     {tag ? ` · ${tag}` : ""} · {dateFmt.format(new Date(when))}
                   </p>
-                  <h3 className="mt-2 font-serif text-xl font-bold text-ink">{a.title}</h3>
+                  <h3 className="mt-2 font-serif text-xl font-normal text-ink">{a.title}</h3>
                   {a.excerpt && <p className="mt-2 text-sm leading-relaxed text-ink/75">{a.excerpt}</p>}
                   <p className="meta-mono mt-3 text-ink/60">By {a.author_name}</p>
                   {a.body.trim() && (

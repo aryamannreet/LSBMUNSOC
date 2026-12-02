@@ -87,7 +87,7 @@ export function HeroBlock({ block }: { block: HeroBlockConfig }) {
             <MaskedHeading
               as="h1"
               lines={p.heading}
-              className="font-serif text-5xl font-bold leading-[1.05] md:text-7xl"
+              className="font-serif text-5xl font-normal leading-[1.05] md:text-7xl"
             />
             <div className="mt-8">
               <Rule />
@@ -118,7 +118,7 @@ export function HeroBlock({ block }: { block: HeroBlockConfig }) {
           <MaskedHeading
             as="h1"
             lines={p.heading}
-            className="font-serif text-5xl font-bold leading-[1.05] text-primary md:text-7xl"
+            className="font-serif text-5xl font-normal leading-[1.05] text-primary md:text-7xl"
           />
           <div className="mt-8">
             <Rule centered />
@@ -155,7 +155,7 @@ export function HeroBlock({ block }: { block: HeroBlockConfig }) {
               <MaskedHeading
                 as="h1"
                 lines={p.heading}
-                className="font-serif text-4xl font-bold leading-tight text-primary md:text-5xl"
+                className="font-serif text-4xl font-normal leading-tight text-primary md:text-5xl"
               />
               {p.subheading && (
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink/75">{p.subheading}</p>
@@ -184,7 +184,7 @@ export function HeroBlock({ block }: { block: HeroBlockConfig }) {
           <MaskedHeading
             as="h1"
             lines={p.heading}
-            className="font-serif text-5xl font-bold leading-[1.02] text-primary md:text-7xl"
+            className="font-serif text-5xl font-normal leading-[1.02] text-primary md:text-7xl"
           />
           <div className="mt-8">
             <Rule />

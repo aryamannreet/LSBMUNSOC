@@ -141,7 +141,7 @@ export function AdminNav({
 
         {/* Mobile top bar */}
         <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[color:var(--theme-border)] bg-card px-4 py-2.5 lg:hidden">
-          <Link href="/admin" className="font-serif text-lg font-bold text-primary">
+          <Link href="/admin" className="font-serif text-lg font-normal text-primary">
             Admin
           </Link>
           <button

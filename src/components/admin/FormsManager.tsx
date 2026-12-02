@@ -72,7 +72,7 @@ function FormRow({ form, eventSlug }: { form: FormSummary; eventSlug: string }) 
     <li className="surface-card flex flex-wrap items-center justify-between gap-4 p-4">
       <div className="min-w-0">
         <p className="meta-mono text-ink/55">{KIND_LABEL[form.kind]}</p>
-        <p className="mt-1 font-serif text-lg font-bold text-primary">{form.title}</p>
+        <p className="mt-1 font-serif text-lg font-normal text-primary">{form.title}</p>
         <p className="mt-1 text-xs text-ink/60">
           {form.questionCount} extra question{form.questionCount === 1 ? "" : "s"} · {form.submissions} submission
           {form.submissions === 1 ? "" : "s"} ·{" "}

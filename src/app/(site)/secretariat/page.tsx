@@ -41,7 +41,7 @@ async function SecretariatGrid() {
         if (group.length === 0) return null;
         return (
           <section key={tier} className="w-full border-t border-[#255A91] bg-[#072240] px-5 py-12 sm:px-8 lg:px-14 lg:py-16" aria-labelledby={`tier-${tier}`}>
-            <h2 id={`tier-${tier}`} className="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-[#B5E582]">
+            <h2 id={`tier-${tier}`} className="mb-4 font-sans text-[13px] font-medium tracking-[0.02em] text-[#B5E582]">
               {label}
             </h2>
             <EditorialRule variant="accent" className="max-w-16" />

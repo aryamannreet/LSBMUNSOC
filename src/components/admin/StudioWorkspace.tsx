@@ -485,7 +485,7 @@ export default function StudioWorkspace({ data: serverData }: { data: StudioData
             {sel?.kind === "global" ? "Public site preview" : "Live preview"}
             {previewPending && " · updating"}
           </p>
-          <p className="truncate font-serif text-lg font-bold text-primary">
+          <p className="truncate font-serif text-lg font-normal text-primary">
             {draft ? draft.title : sel?.kind === "global" ? "Global Society" : "Select a page"}
             {page && isDirty(page) && <span className="ml-2 text-sm font-normal text-ink/50">unsaved</span>}
           </p>
@@ -1126,7 +1126,7 @@ function StudioDialog({
         }}
         className="w-full max-w-md space-y-4 border border-[color:var(--theme-border)] bg-card p-6"
       >
-        <h2 className="font-serif text-2xl font-bold text-primary">{title}</h2>
+        <h2 className="font-serif text-2xl font-normal text-primary">{title}</h2>
         <div className="h-0.5 w-12 bg-accent" />
         {(dialog.kind === "page" || dialog.kind === "committee") && (
           <Field label="Event">

@@ -36,7 +36,7 @@ export function AdminLoginForm() {
     <main className="flex min-h-[75vh] items-center justify-center px-4 py-12">
       <div className="surface-card w-full max-w-md p-6 md:p-8">
         <p className="meta-mono text-ink/60">Legacy MUN Society // Staff Access</p>
-        <h1 className="mt-2 font-serif text-3xl font-bold text-primary">Sign in to Admin</h1>
+        <h1 className="mt-2 font-serif text-3xl font-normal text-primary">Sign in to Admin</h1>
         <p className="mt-2 text-sm text-ink/70">
           Enter your staff credentials to open the Studio and live committee consoles.
         </p>

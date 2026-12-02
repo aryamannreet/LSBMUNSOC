@@ -130,7 +130,7 @@ export function CommitteesDirectory({ committees, containerClass, showAgenda, no
                     )
                   )}
                 </div>
-                <h3 className="mt-4 font-serif text-2xl font-bold leading-tight text-primary underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:decoration-[var(--theme-accent)]">
+                <h3 className="mt-4 font-serif text-2xl font-normal leading-tight text-primary underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:decoration-[var(--theme-accent)]">
                   {c.name}
                 </h3>
                 {showAgenda && c.agenda && (

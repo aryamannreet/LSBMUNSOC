@@ -20,7 +20,7 @@ export function PageHero({
     <section className="relative w-full">
       <div className="mx-auto w-full max-w-[1680px] px-5 pb-12 pt-12 sm:px-8 sm:pb-14 sm:pt-16 lg:px-14 lg:pb-16 lg:pt-20">
         <HeroFade>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B5E582] sm:text-xs">
+          <p className="font-sans text-[13px] font-medium tracking-[0.02em] text-[#B5E582] sm:text-xs">
             {eyebrow}
           </p>
         </HeroFade>

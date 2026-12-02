@@ -57,7 +57,7 @@ export function EditorialBriefBlock({ block }: { block: EditorialLetterOrBriefBl
             <img src={signature} alt={p.author_name ? `Signature of ${p.author_name}` : "Signature"} className="mb-3 h-14 w-auto" />
           )}
           {p.author_name && (
-            <p className="font-serif text-xl font-bold text-ink">{p.author_name}</p>
+            <p className="font-serif text-xl font-normal text-ink">{p.author_name}</p>
           )}
           {p.author_title && <p className="meta-mono mt-1 text-ink/60">{p.author_title}</p>}
         </footer>

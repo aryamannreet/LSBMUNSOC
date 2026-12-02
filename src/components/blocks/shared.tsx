@@ -154,7 +154,7 @@ export function BlockSection({
           <MaskedHeading
             as="h2"
             lines={heading}
-            className="font-serif text-3xl font-bold text-primary md:text-4xl"
+            className="font-serif text-3xl font-normal text-primary md:text-4xl"
           />
         )}
         <div
