@@ -39,10 +39,10 @@ export function DitheredFocalVisual({ src = "/focal.png" }: { src?: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Intermediate resolution: crisp without becoming tiny photographic dust
-    const scaleFactor = 1.25;
-    const cols = Math.max(320, Math.min(1300, Math.round(size.width * scaleFactor)));
-    const rows = Math.max(340, Math.min(1300, Math.round(size.height * scaleFactor)));
+    // Full native Retina resolution prevents browser upscaling / pixelation
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cols = Math.max(320, Math.min(2000, Math.round(size.width * dpr)));
+    const rows = Math.max(340, Math.min(2000, Math.round(size.height * dpr)));
     canvas.width = cols;
     canvas.height = rows;
 
@@ -110,35 +110,18 @@ export function DitheredFocalVisual({ src = "/focal.png" }: { src?: string }) {
     tempCtx.drawImage(img, b.x, b.y, b.w, b.h, dx, dy, dw, dh);
     const pixels = tempCtx.getImageData(0, 0, cols, rows).data;
 
-    // Build luminance buffer with balanced contrast & light edge clarity
-    const lumBuf = new Float32Array(cols * rows);
-    for (let i = 0, p = 0; i < lumBuf.length; i++, p += 4) {
+    // Smooth luminance buffer (no artificial sharpening so grain stays silky)
+    const workBuf = new Float32Array(cols * rows);
+    for (let i = 0, p = 0; i < workBuf.length; i++, p += 4) {
       if (pixels[p + 3] < 24) {
-        lumBuf[i] = -1;
+        workBuf[i] = -1;
         continue;
       }
       const rawLum = (0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2]) / 255;
-      lumBuf[i] = Math.min(1, Math.max(0, Math.pow(rawLum, 0.85) * 1.12));
+      workBuf[i] = Math.min(1, Math.max(0, Math.pow(rawLum, 0.85) * 1.12));
     }
 
-    // Gentle sharpening (0.25 instead of 0.45) to keep forms crisp without harshness
-    const workBuf = new Float32Array(lumBuf);
-    const sharpenAmount = 0.25;
-    for (let y = 1; y < rows - 1; y++) {
-      for (let x = 1; x < cols - 1; x++) {
-        const idx = y * cols + x;
-        const c = lumBuf[idx];
-        if (c < 0) continue;
-        const n = lumBuf[idx - cols] >= 0 ? lumBuf[idx - cols] : c;
-        const s = lumBuf[idx + cols] >= 0 ? lumBuf[idx + cols] : c;
-        const w = lumBuf[idx - 1] >= 0 ? lumBuf[idx - 1] : c;
-        const e = lumBuf[idx + 1] >= 0 ? lumBuf[idx + 1] : c;
-        const edge = c * 4 - (n + s + w + e);
-        workBuf[idx] = Math.min(1, Math.max(0, c + edge * sharpenAmount));
-      }
-    }
-
-    // Atkinson dithering: classic editorial print look—crisp edges, clean highlights/shadows, medium grain
+    // High-DPI Atkinson dithering: smooth gradients + rich shadow/highlight detail
     const out = ctx.createImageData(cols, rows);
     const dst = out.data;
     const cBlue = [21, 101, 180];
@@ -157,7 +140,7 @@ export function DitheredFocalVisual({ src = "/focal.png" }: { src?: string }) {
 
         const oldVal = workBuf[idx];
         const newVal = oldVal >= 0.5 ? 1 : 0;
-        const err = (oldVal - newVal) / 8; // Atkinson diffuses 6/8 (75%) of error
+        const err = (oldVal - newVal) / 8;
 
         const rgb = newVal === 1 ? cGreen : cBlue;
         dst[p] = rgb[0];
