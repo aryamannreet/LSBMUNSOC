@@ -39,8 +39,10 @@ export function DitheredFocalVisual({ src = "/focal.png" }: { src?: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const cols = Math.max(320, Math.min(960, size.width));
-    const rows = Math.max(340, Math.min(960, size.height));
+    // 1. Render at native Retina/HiDPI resolution so every grain is sub-pixel sharp
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cols = Math.max(320, Math.min(2000, Math.round(size.width * dpr)));
+    const rows = Math.max(340, Math.min(2000, Math.round(size.height * dpr)));
     canvas.width = cols;
     canvas.height = rows;
 
@@ -108,36 +110,77 @@ export function DitheredFocalVisual({ src = "/focal.png" }: { src?: string }) {
     tempCtx.drawImage(img, b.x, b.y, b.w, b.h, dx, dy, dw, dh);
     const pixels = tempCtx.getImageData(0, 0, cols, rows).data;
 
+    // 2. Build luminance buffer + subtle local contrast for crisp edges
+    const lumBuf = new Float32Array(cols * rows);
+    for (let i = 0, p = 0; i < lumBuf.length; i++, p += 4) {
+      if (pixels[p + 3] < 24) {
+        lumBuf[i] = -1; // transparent marker
+        continue;
+      }
+      const rawLum = (0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2]) / 255;
+      // Gentle tone curve preserving both deep shadows and bright highlights
+      lumBuf[i] = Math.min(1, Math.max(0, Math.pow(rawLum, 0.9) * 1.06));
+    }
+
+    // Sharpen micro-details before dithering so folds/lines don't soften
+    const sharpBuf = new Float32Array(lumBuf);
+    const sharpenAmount = 0.45;
+    for (let y = 1; y < rows - 1; y++) {
+      for (let x = 1; x < cols - 1; x++) {
+        const idx = y * cols + x;
+        const c = lumBuf[idx];
+        if (c < 0) continue;
+        const n = lumBuf[idx - cols] >= 0 ? lumBuf[idx - cols] : c;
+        const s = lumBuf[idx + cols] >= 0 ? lumBuf[idx + cols] : c;
+        const w = lumBuf[idx - 1] >= 0 ? lumBuf[idx - 1] : c;
+        const e = lumBuf[idx + 1] >= 0 ? lumBuf[idx + 1] : c;
+        const edge = c * 4 - (n + s + w + e);
+        sharpBuf[idx] = Math.min(1, Math.max(0, c + edge * sharpenAmount));
+      }
+    }
+
+    // 3. Floyd-Steinberg error diffusion (organic photographic grain, zero grid/pixelation)
     const out = ctx.createImageData(cols, rows);
     const dst = out.data;
-
     const cBlue = [21, 101, 180];
     const cGreen = [104, 159, 56];
 
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        const i = (y * cols + x) * 4;
-        const alpha = pixels[i + 3];
+        const idx = y * cols + x;
+        const p = idx * 4;
+        const alpha = pixels[p + 3];
 
-        if (alpha < 24) {
-          dst[i] = 0;
-          dst[i + 1] = 0;
-          dst[i + 2] = 0;
-          dst[i + 3] = 0;
+        if (alpha < 24 || sharpBuf[idx] < 0) {
+          dst[p + 3] = 0;
           continue;
         }
 
-        const rawLum = (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]) / 255;
-        const lum = Math.min(1, Math.pow(rawLum, 0.74) * 1.26);
-        const halftone = (Math.sin((x + y) * 1.15) * Math.cos((x - y) * 1.15) + 1) * 0.5;
+        const oldVal = sharpBuf[idx];
+        const newVal = oldVal >= 0.5 ? 1 : 0;
+        const err = oldVal - newVal;
 
-        const isGreen = lum > 0.46 + (halftone - 0.5) * 0.14;
-        const rgb = isGreen ? cGreen : cBlue;
+        const rgb = newVal === 1 ? cGreen : cBlue;
+        dst[p] = rgb[0];
+        dst[p + 1] = rgb[1];
+        dst[p + 2] = rgb[2];
+        dst[p + 3] = alpha;
 
-        dst[i] = rgb[0];
-        dst[i + 1] = rgb[1];
-        dst[i + 2] = rgb[2];
-        dst[i + 3] = alpha;
+        // Diffuse quantization error to neighboring opaque pixels
+        if (x + 1 < cols && sharpBuf[idx + 1] >= 0) {
+          sharpBuf[idx + 1] += err * (7 / 16);
+        }
+        if (y + 1 < rows) {
+          if (x - 1 >= 0 && sharpBuf[idx + cols - 1] >= 0) {
+            sharpBuf[idx + cols - 1] += err * (3 / 16);
+          }
+          if (sharpBuf[idx + cols] >= 0) {
+            sharpBuf[idx + cols] += err * (5 / 16);
+          }
+          if (x + 1 < cols && sharpBuf[idx + cols + 1] >= 0) {
+            sharpBuf[idx + cols + 1] += err * (1 / 16);
+          }
+        }
       }
     }
 
@@ -168,7 +211,9 @@ export function DitheredFocalVisual({ src = "/focal.png" }: { src?: string }) {
           }
         }}
       />
-      <canvas ref={canvasRef} className="-mb-[1px] h-full w-full object-contain object-right-bottom"
+      <canvas
+        ref={canvasRef}
+        className="-mb-[1px] h-full w-full object-contain object-right-bottom"
         aria-label="Legacy MUN Society focal graphic"
       />
     </div>
